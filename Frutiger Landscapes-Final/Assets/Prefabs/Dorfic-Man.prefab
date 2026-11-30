@@ -56,8 +56,8 @@ Transform:
   m_GameObject: {fileID: 8048931348881620004}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.001, y: 0.0173, z: 0}
-  m_LocalScale: {x: 0.12639509, y: 0.12639509, z: 0.12639509}
+  m_LocalPosition: {x: 0.005, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 391708822960935767}
@@ -72,15 +72,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalScale.x
-      value: 7.9117
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalScale.y
-      value: 7.9117
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalScale.z
-      value: 7.9117
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -88,11 +88,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.84
+      value: 0.14
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -144,7 +144,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_Controller
@@ -231,15 +231,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce69288bbd19d18458b1429c7278e9d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerJump
-  jumpHeight: 12
+  jumpForce: 10
   jumpAction: {fileID: 8859241384010203812, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}
   groundCheck: {fileID: 2440056219768310144}
-  groundDistance: 1.2
+  groundDistance: 0.2
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
   playerGrab: {fileID: 2636865913742275170}
-  jumpForce: 12
 --- !u!54 &8993475294984462712
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -250,7 +249,7 @@ Rigidbody:
   serializedVersion: 5
   m_Mass: 1
   m_LinearDamping: 0
-  m_AngularDamping: 0.05
+  m_AngularDamping: 0
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -279,8 +278,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ef0907b42be5c64d94f654b8df18b06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Test
-  walkSpeed: 12
-  runSpeed: 22
+  walkSpeed: 3
+  runSpeed: 6
   rotationSpeed: 15
   moveAction: {fileID: -4820285856609808704, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}
   sprintAction: {fileID: -4820285856609808704, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}
@@ -307,4 +306,4 @@ CapsuleCollider:
   m_Radius: 0.4
   m_Height: 2.1742039
   m_Direction: 1
-  m_Center: {x: 0, y: 0.96230817, z: 0}
+  m_Center: {x: 0, y: 0.99, z: 0}
