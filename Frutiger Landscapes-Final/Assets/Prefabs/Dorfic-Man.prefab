@@ -31,6 +31,123 @@ Transform:
   m_Children: []
   m_Father: {fileID: 391708822960935767}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6035502299200614552
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1627123282838611904}
+  - component: {fileID: 9157201193046418877}
+  - component: {fileID: 7734710302480903751}
+  - component: {fileID: 7777332398333533969}
+  m_Layer: 0
+  m_Name: 3rdperson camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1627123282838611904
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6035502299200614552}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.008726558, y: 0, z: 0, w: 0.999962}
+  m_LocalPosition: {x: -0.11129999, y: 2.57, z: -0.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 391708822960935767}
+  m_LocalEulerAnglesHint: {x: 1, y: 0, z: 0}
+--- !u!20 &9157201193046418877
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6035502299200614552}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 1
+  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.1
+  far clip plane: 1000
+  field of view: 65
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!81 &7734710302480903751
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6035502299200614552}
+  m_Enabled: 1
+--- !u!114 &7777332398333533969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6035502299200614552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 698b70cc929c6034e8076c39de54ac5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCamera
+  target: {fileID: 391708822960935767}
+  lookAction: {fileID: 6348175786426633630, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}
+  rotationSpeed: 120
+  lookAtHeight: 1.5
+  offset: {x: 0, y: 3, z: -6}
+  minPitch: -20
+  maxPitch: 50
+  wallLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  sphereRadius: 0.25
+  minDistance: 0.6
 --- !u!1 &8048931348881620004
 GameObject:
   m_ObjectHideFlags: 0
@@ -84,15 +201,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -5.66
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.14
+      value: 0.022
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 9
+      value: -4.48
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -175,6 +292,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7600832498602297732}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1627123282838611904}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       insertIndex: -1
@@ -191,6 +311,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5940633154859344502}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7848721091846518835}
   m_SourcePrefab: {fileID: 100100000, guid: 4a27de2c62493a240abf84dd33902a1a, type: 3}
 --- !u!4 &391708822960935767 stripped
 Transform:
@@ -280,7 +403,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Test
   walkSpeed: 3
   runSpeed: 6
-  rotationSpeed: 15
+  rotationSpeed: 10
+  cameraTransform: {fileID: 1627123282838611904}
   moveAction: {fileID: -4820285856609808704, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}
   sprintAction: {fileID: -4820285856609808704, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}
   animationDampTime: 0.1
@@ -307,3 +431,17 @@ CapsuleCollider:
   m_Height: 2.1742039
   m_Direction: 1
   m_Center: {x: 0, y: 0.99, z: 0}
+--- !u!114 &7848721091846518835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019064441205508589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b737a431860002e489a06b812eab445c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCameraManager
+  thirdPersonCamera: {fileID: 6035502299200614552}
+  lockCursorOnStart: 1

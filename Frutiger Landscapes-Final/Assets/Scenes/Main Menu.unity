@@ -537,7 +537,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: Map1
+          m_StringArgument: Home
           m_BoolArgument: 0
         m_CallState: 1
 --- !u!114 &505736831
@@ -1316,7 +1316,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 93192ab7785b5a345887e2007cb3df97, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0231d1873431ea84ea65f2f0889d6161, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
