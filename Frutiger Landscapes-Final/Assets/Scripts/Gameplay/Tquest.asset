@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ea44360d4933514e8d802b477083311, type: 3}
+  m_Name: Tquest
+  m_EditorClassIdentifier: Assembly-CSharp::Quest
+  information:
+    title: 'Complete the Tutorial '
+    icon: {fileID: 21300000, guid: 5ebcf3e1e08d6f046961621ac3f4b74c, type: 3}
+    description: Complete the Tutorial to advance into the game.
+  reward:
+    currency: 2
+    experience: 2
+  goals: []
+  onQuestCompleted:
+    m_PersistentCalls:
+      m_Calls: []
+  references:
+    version: 2
+    RefIds: []
