@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
@@ -28,18 +30,38 @@ public class QuestProgress : MonoBehaviour
         {
             questManager = GetComponent<QuestManager>();
         }
+        if (questManager == null)
+        {
+            questManager = FindAnyObjectByType<QuestManager>();
+        }
     }
 
     public void AddProgress(string questTitle, int goalIndex, int amount = 1)
     {
+        Debug.Log($"[QuestProgress] AddProgress called -> title: '{questTitle}', goal: {goalIndex}, amount: {amount}");
+
+        if (questManager == null)
+        {
+            questManager = FindAnyObjectByType<QuestManager>();
+        }
+
         if (questManager == null || questManager.activeQuests == null || amount == 0)
+        {
+            Debug.LogWarning($"[QuestProgress] Cannot add progress. Manager null? {questManager == null}, activeQuests null? {questManager?.activeQuests == null}, amount: {amount}");
             return;
+        }
+
+        string cleanTargetTitle = (questTitle ?? string.Empty).Trim();
 
         foreach (Quest quest in questManager.activeQuests)
         {
             if (quest == null) continue;
-            if (!string.IsNullOrEmpty(questTitle) && quest.information.title != questTitle)
-                continue;
+
+            string currentTitle = (quest.information.title ?? string.Empty).Trim();
+            bool titleMatches = string.IsNullOrEmpty(cleanTargetTitle) ||
+                                string.Equals(currentTitle, cleanTargetTitle, StringComparison.OrdinalIgnoreCase);
+
+            if (!titleMatches) continue;
 
             if (quest.goals == null || goalIndex < 0 || goalIndex >= quest.goals.Count)
                 continue;
@@ -53,8 +75,17 @@ public class QuestProgress : MonoBehaviour
             SetGoalValues(goal, nextAmount, nextCompleted);
             EvaluateQuestCompletion(quest);
             NotifyProgressUpdated(quest);
+            Debug.Log($"[QuestProgress] Updated '{quest.information.title}' goal {goalIndex} -> {nextAmount}/{goal.requiredAmount}");
             return;
         }
+
+        string activeSummary = string.Join(", ",
+            questManager.activeQuests.Select(q =>
+                q == null
+                    ? "null"
+                    : $"'{q.information.title}' (goals:{q.goals?.Count ?? 0})"));
+
+        Debug.LogWarning($"[QuestProgress] No matching active quest/goal found for title '{cleanTargetTitle}' and goalIndex {goalIndex}. Active quests right now: [{activeSummary}]");
     }
 
     public void AddProgressByDescription(string descriptionKeyword, int amount = 1)

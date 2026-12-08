@@ -19,10 +19,21 @@ MonoBehaviour:
   reward:
     currency: 2
     experience: 2
-  goals: []
+  goals:
+  - rid: 1127599938538307646
   onQuestCompleted:
     m_PersistentCalls:
       m_Calls: []
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 1127599938538307646
+      type: {class: Quest/BuildingGoal, ns: , asm: Assembly-CSharp}
+      data:
+        description: Collect all coins to exit
+        requiredAmount: 4
+        completed: 1
+        onGoalCompleted:
+          m_PersistentCalls:
+            m_Calls: []
+        buildingName: 
