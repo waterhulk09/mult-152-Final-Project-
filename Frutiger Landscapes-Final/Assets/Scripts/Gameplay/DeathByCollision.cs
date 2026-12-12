@@ -1,6 +1,6 @@
-using System;
-using System.Reflection;
+using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class DeathByCollision : MonoBehaviour
 {
@@ -12,14 +12,27 @@ public class DeathByCollision : MonoBehaviour
 
     [Header("Death & Respawn")]
     [SerializeField] private bool autoRespawn = true;
+    [SerializeField] private float rearmDelay = 0.5f;
     [SerializeField] private bool notifyGameManager = false;
     [SerializeField] private bool destroyHazardOnHit = false;
 
     [Header("Optional Feedback")]
     [SerializeField] private GameObject deathEffectPrefab;
     [SerializeField] private AudioClip deathSound;
+    public UnityEvent onPlayerKilled;
 
     private bool hasTriggeredDeath;
+    private Coroutine rearmRoutine;
+
+    private void OnDisable()
+    {
+        if (rearmRoutine != null)
+        {
+            StopCoroutine(rearmRoutine);
+            rearmRoutine = null;
+        }
+        hasTriggeredDeath = false;
+    }
 
     private void OnCollisionEnter(Collision collision)
     {
@@ -58,6 +71,8 @@ public class DeathByCollision : MonoBehaviour
             AudioSource.PlayClipAtPoint(deathSound, transform.position);
         }
 
+        onPlayerKilled?.Invoke();
+
         if (notifyGameManager)
         {
             NotifyGameManagerLose();
@@ -66,6 +81,7 @@ public class DeathByCollision : MonoBehaviour
         if (autoRespawn && PlayerRespawn.Instance != null)
         {
             PlayerRespawn.Instance.Respawn();
+            ScheduleRearm();
         }
         else if (!notifyGameManager)
         {
@@ -80,55 +96,48 @@ public class DeathByCollision : MonoBehaviour
 
     private void NotifyGameManagerLose()
     {
-        object gm = TryGetSingletonOrInstance("GameManager") ?? FindAnyObjectByType<MonoBehaviour>();
+        GameManager gm = FindAnyObjectByType<GameManager>(FindObjectsInactive.Exclude);
+        if (gm == null) return;
 
-        string[] loseMethods = { "TriggerLose", "GameOver", "LoseGame", "ShowLoseScreen", "PlayerDied", "OnPlayerDeath" };
-        foreach (string methodName in loseMethods)
+        // Call whichever lose/game-over method your GameManager defines
+        gm.SendMessage("GameOver", SendMessageOptions.DontRequireReceiver);
+        gm.SendMessage("TriggerLose", SendMessageOptions.DontRequireReceiver);
+        gm.SendMessage("LoseGame", SendMessageOptions.DontRequireReceiver);
+        gm.SendMessage("ShowLoseScreen", SendMessageOptions.DontRequireReceiver);
+        gm.SendMessage("PlayerDied", SendMessageOptions.DontRequireReceiver);
+        gm.SendMessage("OnPlayerDeath", SendMessageOptions.DontRequireReceiver);
+    }
+
+    private void ScheduleRearm()
+    {
+        if (rearmRoutine != null)
         {
-            if (TryInvokeMethod(gm, methodName))
-                return;
+            StopCoroutine(rearmRoutine);
+        }
+
+        if (gameObject.activeInHierarchy && rearmDelay >= 0f)
+        {
+            rearmRoutine = StartCoroutine(RearmAfterDelay());
         }
     }
 
-    private static object TryGetSingletonOrInstance(string typeName)
+    private IEnumerator RearmAfterDelay()
     {
-        foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+        if (rearmDelay > 0f)
         {
-            Type t = asm.GetType(typeName);
-            if (t == null) continue;
-
-            PropertyInfo instProp = t.GetProperty("Instance", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            if (instProp != null) return instProp.GetValue(null);
-
-            FieldInfo instField = t.GetField("Instance", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            if (instField != null) return instField.GetValue(null);
-
-            return FindAnyObjectByType(t) as UnityEngine.Object;
+            yield return new WaitForSeconds(rearmDelay);
         }
-        return null;
-    }
-
-    private static bool TryInvokeMethod(object target, string methodName)
-    {
-        if (target == null) return false;
-        MethodInfo method = target.GetType().GetMethod(
-            methodName,
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
-            null,
-            Type.EmptyTypes,
-            null
-        );
-
-        if (method != null)
-        {
-            method.Invoke(target, null);
-            return true;
-        }
-        return false;
+        hasTriggeredDeath = false;
+        rearmRoutine = null;
     }
 
     public void ResetTrap()
     {
+        if (rearmRoutine != null)
+        {
+            StopCoroutine(rearmRoutine);
+            rearmRoutine = null;
+        }
         hasTriggeredDeath = false;
     }
 }

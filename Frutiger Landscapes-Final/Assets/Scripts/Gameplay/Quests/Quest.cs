@@ -43,14 +43,44 @@ public class Quest : ScriptableObject
 
         public virtual void Initialize()
         {
+            ResetProgress();
+        }
+
+        public void ResetProgress()
+        {
             completed = false;
             currentAmount = 0;
             onGoalCompleted = new UnityEvent();
         }
 
+        public void AddProgress(int amount)
+        {
+            if (completed || amount == 0) return;
+
+            int maxAmount = Mathf.Max(1, requiredAmount);
+            currentAmount = Mathf.Clamp(currentAmount + amount, 0, maxAmount);
+            Evaluate();
+        }
+
+        public void SetProgress(int amount, bool isCompleted)
+        {
+            int maxAmount = Mathf.Max(1, requiredAmount);
+            currentAmount = Mathf.Clamp(amount, 0, maxAmount);
+            bool shouldComplete = isCompleted || currentAmount >= maxAmount;
+
+            if (shouldComplete)
+            {
+                Complete();
+            }
+            else
+            {
+                completed = false;
+            }
+        }
+
         public void Evaluate()
         {
-            if (currentAmount >= requiredAmount)
+            if (currentAmount >= Mathf.Max(1, requiredAmount))
             {
                 Complete();
             }
@@ -95,8 +125,7 @@ public class Quest : ScriptableObject
 
             if (builtName == buildingName)
             {
-                currentAmount++;
-                Evaluate();
+                AddProgress(1);
             }
         }
     }
@@ -112,15 +141,27 @@ public class Quest : ScriptableObject
 
     public void Initialize()
     {
+        ResetQuest();
+    }
+
+    public void ResetQuest()
+    {
         completed = false;
         onQuestCompleted = new QuestCompletedEvent();
+
+        if (goals == null) return;
 
         foreach (Goal goal in goals)
         {
             if (goal == null) continue;
-            goal.Initialize();
+            goal.ResetProgress();
             goal.onGoalCompleted.AddListener(CheckGoals);
         }
+    }
+
+    public void SetCompletedState(bool isCompleted)
+    {
+        completed = isCompleted;
     }
 
     private void CheckGoals()

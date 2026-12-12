@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
@@ -11,6 +9,7 @@ public class QuestProgress : MonoBehaviour
     [Header("References")]
     [SerializeField] private QuestManager questManager;
     [SerializeField] private QuestWindow questWindow;
+    [SerializeField] private QuestContentsPopupUI questContentsPopup;
 
     [Header("Events")]
     public UnityEngine.Events.UnityEvent onProgressChanged;
@@ -32,7 +31,7 @@ public class QuestProgress : MonoBehaviour
         }
         if (questManager == null)
         {
-            questManager = FindAnyObjectByType<QuestManager>();
+            questManager = FindAnyObjectByType<QuestManager>(FindObjectsInactive.Exclude);
         }
     }
 
@@ -42,7 +41,7 @@ public class QuestProgress : MonoBehaviour
 
         if (questManager == null)
         {
-            questManager = FindAnyObjectByType<QuestManager>();
+            questManager = FindAnyObjectByType<QuestManager>(FindObjectsInactive.Exclude);
         }
 
         if (questManager == null || questManager.activeQuests == null || amount == 0)
@@ -66,30 +65,26 @@ public class QuestProgress : MonoBehaviour
             if (quest.goals == null || goalIndex < 0 || goalIndex >= quest.goals.Count)
                 continue;
 
-            var goal = quest.goals[goalIndex];
+            Quest.Goal goal = quest.goals[goalIndex];
             if (goal == null) continue;
 
-            int nextAmount = Mathf.Clamp(goal.currentAmount + amount, 0, goal.requiredAmount);
-            bool nextCompleted = nextAmount >= goal.requiredAmount;
-
-            SetGoalValues(goal, nextAmount, nextCompleted);
+            goal.AddProgress(amount);
             EvaluateQuestCompletion(quest);
             NotifyProgressUpdated(quest);
-            Debug.Log($"[QuestProgress] Updated '{quest.information.title}' goal {goalIndex} -> {nextAmount}/{goal.requiredAmount}");
+            Debug.Log($"[QuestProgress] Updated '{quest.information.title}' goal {goalIndex} -> {goal.currentAmount}/{goal.requiredAmount}");
             return;
         }
 
-        string activeSummary = string.Join(", ",
-            questManager.activeQuests.Select(q =>
-                q == null
-                    ? "null"
-                    : $"'{q.information.title}' (goals:{q.goals?.Count ?? 0})"));
-
-        Debug.LogWarning($"[QuestProgress] No matching active quest/goal found for title '{cleanTargetTitle}' and goalIndex {goalIndex}. Active quests right now: [{activeSummary}]");
+        Debug.LogWarning($"[QuestProgress] No matching active quest/goal found for title '{cleanTargetTitle}' and goalIndex {goalIndex}.");
     }
 
     public void AddProgressByDescription(string descriptionKeyword, int amount = 1)
     {
+        if (questManager == null)
+        {
+            questManager = FindAnyObjectByType<QuestManager>(FindObjectsInactive.Exclude);
+        }
+
         if (questManager == null || questManager.activeQuests == null || string.IsNullOrEmpty(descriptionKeyword))
             return;
 
@@ -97,7 +92,7 @@ public class QuestProgress : MonoBehaviour
         {
             if (quest == null || quest.completed || quest.goals == null) continue;
 
-            foreach (var goal in quest.goals)
+            foreach (Quest.Goal goal in quest.goals)
             {
                 if (goal == null || goal.completed) continue;
 
@@ -105,10 +100,7 @@ public class QuestProgress : MonoBehaviour
                 if (!string.IsNullOrEmpty(desc) &&
                     desc.IndexOf(descriptionKeyword, StringComparison.OrdinalIgnoreCase) >= 0)
                 {
-                    int nextAmount = Mathf.Clamp(goal.currentAmount + amount, 0, goal.requiredAmount);
-                    bool nextCompleted = nextAmount >= goal.requiredAmount;
-
-                    SetGoalValues(goal, nextAmount, nextCompleted);
+                    goal.AddProgress(amount);
                     EvaluateQuestCompletion(quest);
                     NotifyProgressUpdated(quest);
                     return;
@@ -119,6 +111,11 @@ public class QuestProgress : MonoBehaviour
 
     public void SetGoalState(string questTitle, int goalIndex, int currentAmount, bool completed)
     {
+        if (questManager == null)
+        {
+            questManager = FindAnyObjectByType<QuestManager>(FindObjectsInactive.Exclude);
+        }
+
         if (questManager == null || questManager.activeQuests == null)
             return;
 
@@ -130,19 +127,23 @@ public class QuestProgress : MonoBehaviour
             if (quest.goals == null || goalIndex < 0 || goalIndex >= quest.goals.Count)
                 continue;
 
-            var goal = quest.goals[goalIndex];
+            Quest.Goal goal = quest.goals[goalIndex];
             if (goal == null) continue;
 
-            int clamped = Mathf.Clamp(currentAmount, 0, goal.requiredAmount);
-            bool isDone = completed || clamped >= goal.requiredAmount;
-
-            SetGoalValues(goal, clamped, isDone);
+            goal.SetProgress(currentAmount, completed);
+            EvaluateQuestCompletion(quest);
+            NotifyProgressUpdated(quest);
             return;
         }
     }
 
     public void SetQuestCompleted(string questTitle, bool completed)
     {
+        if (questManager == null)
+        {
+            questManager = FindAnyObjectByType<QuestManager>(FindObjectsInactive.Exclude);
+        }
+
         if (questManager == null || questManager.activeQuests == null)
             return;
 
@@ -151,16 +152,18 @@ public class QuestProgress : MonoBehaviour
             if (quest == null || quest.information.title != questTitle)
                 continue;
 
-            SetQuestCompletedState(quest, completed);
+            quest.SetCompletedState(completed);
 
             if (completed && quest.goals != null)
             {
-                foreach (var goal in quest.goals)
+                foreach (Quest.Goal goal in quest.goals)
                 {
                     if (goal == null) continue;
-                    SetGoalValues(goal, goal.requiredAmount, true);
+                    goal.SetProgress(goal.requiredAmount, true);
                 }
             }
+
+            NotifyProgressUpdated(quest);
 
             if (completed)
             {
@@ -173,6 +176,11 @@ public class QuestProgress : MonoBehaviour
 
     public bool AreAllQuestsCompleted()
     {
+        if (questManager == null)
+        {
+            questManager = FindAnyObjectByType<QuestManager>(FindObjectsInactive.Exclude);
+        }
+
         if (questManager == null || questManager.activeQuests == null)
             return true;
 
@@ -189,6 +197,11 @@ public class QuestProgress : MonoBehaviour
 
     public void RefreshAfterLoad()
     {
+        if (questManager == null)
+        {
+            questManager = FindAnyObjectByType<QuestManager>(FindObjectsInactive.Exclude);
+        }
+
         if (questManager != null && questManager.activeQuests != null)
         {
             foreach (Quest quest in questManager.activeQuests)
@@ -212,12 +225,12 @@ public class QuestProgress : MonoBehaviour
 
         if (quest.goals != null)
         {
-            foreach (var goal in quest.goals)
+            foreach (Quest.Goal goal in quest.goals)
             {
                 if (goal == null) continue;
-                if (goal.currentAmount >= goal.requiredAmount)
+                if (goal.currentAmount >= Mathf.Max(1, goal.requiredAmount) && !goal.completed)
                 {
-                    SetGoalValues(goal, goal.currentAmount, true);
+                    goal.Complete();
                 }
                 if (!goal.completed)
                 {
@@ -227,7 +240,7 @@ public class QuestProgress : MonoBehaviour
         }
 
         bool finalCompleted = allGoalsDone || quest.completed;
-        SetQuestCompletedState(quest, finalCompleted);
+        quest.SetCompletedState(finalCompleted);
 
         if (finalCompleted && !wasCompleted)
         {
@@ -241,8 +254,12 @@ public class QuestProgress : MonoBehaviour
 
         if (questWindow != null && questWindow.gameObject.activeInHierarchy)
         {
-            Quest activeQuest = TryGetMember<Quest>(questWindow, "currentQuest");
-            TryRefreshQuestWindow(activeQuest);
+            questWindow.RefreshUI();
+        }
+
+        if (questContentsPopup != null && questContentsPopup.gameObject.activeInHierarchy)
+        {
+            TryRefreshPopup(questContentsPopup);
         }
     }
 
@@ -252,109 +269,45 @@ public class QuestProgress : MonoBehaviour
 
         if (questWindow != null && questWindow.gameObject.activeInHierarchy)
         {
-            Quest activeQuest = TryGetMember<Quest>(questWindow, "currentQuest");
-            if (activeQuest == null || activeQuest == quest)
-            {
-                TryRefreshQuestWindow(activeQuest ?? quest);
-            }
+            questWindow.RefreshUI();
+        }
+
+        if (questContentsPopup != null && questContentsPopup.gameObject.activeInHierarchy)
+        {
+            TryRefreshPopup(questContentsPopup, quest);
         }
     }
 
-    private void TryRefreshQuestWindow(Quest quest)
+    private static void TryRefreshPopup(Component popup, Quest quest = null)
     {
-        if (questWindow == null) return;
+        if (popup == null) return;
 
-        Type type = questWindow.GetType();
+        Type type = popup.GetType();
         BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        string[] questMethods = { "OpenWindow", "ShowQuest", "DisplayQuest", "SetQuest", "Populate", "BindQuest" };
         if (quest != null)
         {
+            string[] questMethods = { "ShowQuestContents", "Initialize", "OpenWindow", "ShowQuest", "DisplayQuest", "SetQuest", "Populate", "BindQuest" };
             foreach (string methodName in questMethods)
             {
                 MethodInfo method = type.GetMethod(methodName, flags, null, new[] { typeof(Quest) }, null);
                 if (method != null)
                 {
-                    method.Invoke(questWindow, new object[] { quest });
+                    method.Invoke(popup, new object[] { quest });
                     return;
                 }
             }
         }
 
-        string[] noArgMethods = { "Refresh", "RefreshUI", "UpdateUI", "Redraw", "Open" };
+        string[] noArgMethods = { "RefreshUI", "Refresh", "UpdateUI", "Redraw", "Open" };
         foreach (string methodName in noArgMethods)
         {
             MethodInfo method = type.GetMethod(methodName, flags, null, Type.EmptyTypes, null);
             if (method != null)
             {
-                method.Invoke(questWindow, null);
+                method.Invoke(popup, null);
                 return;
             }
         }
-    }
-
-    private void SetGoalValues(object goal, int amount, bool completed)
-    {
-        TrySetMember(goal, "currentAmount", amount);
-        TrySetMember(goal, "completed", completed);
-    }
-
-    private void SetQuestCompletedState(Quest quest, bool completed)
-    {
-        TrySetMember(quest, "completed", completed);
-    }
-
-    private static void TrySetMember(object target, string memberName, object value)
-    {
-        if (target == null) return;
-        Type type = target.GetType();
-        BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-
-        PropertyInfo prop = type.GetProperty(memberName, flags);
-        if (prop != null && prop.CanWrite)
-        {
-            prop.SetValue(target, value);
-            return;
-        }
-
-        FieldInfo field = type.GetField(memberName, flags);
-        if (field != null)
-        {
-            field.SetValue(target, value);
-            return;
-        }
-
-        FieldInfo backingField = type.GetField($"<{memberName}>k__BackingField", flags);
-        if (backingField != null)
-        {
-            backingField.SetValue(target, value);
-        }
-    }
-
-    private static T TryGetMember<T>(object target, string memberName) where T : class
-    {
-        if (target == null) return null;
-        Type type = target.GetType();
-        BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-
-        PropertyInfo prop = type.GetProperty(memberName, flags);
-        if (prop != null && prop.CanRead)
-        {
-            return prop.GetValue(target) as T;
-        }
-
-        FieldInfo field = type.GetField(memberName, flags);
-        if (field != null)
-        {
-            return field.GetValue(target) as T;
-        }
-
-        FieldInfo backingField = type.GetField($"<{memberName}>k__BackingField", flags);
-        if (backingField != null)
-        {
-            return backingField.GetValue(target) as T;
-        }
-
-        return null;
     }
 }
