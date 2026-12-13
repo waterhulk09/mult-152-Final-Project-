@@ -27,4 +27,4 @@ EditorBuildSettings:
     path: Assets/Scenes/Map4.unity
     guid: 6decdcb52bfa6a64198fc2ceb8de8bd3
   m_configObjects:
-    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}

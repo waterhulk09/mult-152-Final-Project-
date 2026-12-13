@@ -73,7 +73,7 @@
                 {
                     "name": "",
                     "id": "64124563-578c-439f-830b-fceb2d00deff",
-                    "path": "<Keyboard>/e",
+                    "path": "<Mouse>/rightButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -177,7 +177,7 @@
                 {
                     "name": "",
                     "id": "14b9c78f-6980-464c-9881-234c09005218",
-                    "path": "<Keyboard>/escape",
+                    "path": "<Keyboard>/backquote",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -188,7 +188,7 @@
                 {
                     "name": "",
                     "id": "dc59d0de-9cdc-43d4-a5fd-6142f23b6cfd",
-                    "path": "<Keyboard>/m",
+                    "path": "<Keyboard>/ctrl",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

@@ -14,6 +14,9 @@ public class HouseInteractStation : MonoBehaviour
     [SerializeField] private Key interactKey = Key.E;
     [SerializeField] private bool singleUseOnceCompleted = false;
 
+    [Header("Debug")]
+    [SerializeField] private bool enableDebugLogs = true;
+
     [Header("Optional Visuals")]
     [SerializeField] private GameObject activePromptIndicator;
     [SerializeField] private GameObject lockedIndicator;
@@ -57,6 +60,7 @@ public class HouseInteractStation : MonoBehaviour
         if (!string.IsNullOrEmpty(playerTag) && !other.CompareTag(playerTag)) return;
 
         playerInRange = true;
+        LogDebug("Player entered station trigger.");
         RefreshStationState();
     }
 
@@ -65,15 +69,21 @@ public class HouseInteractStation : MonoBehaviour
         if (!string.IsNullOrEmpty(playerTag) && !other.CompareTag(playerTag)) return;
 
         playerInRange = false;
+        LogDebug("Player exited station trigger.");
         if (activePromptIndicator != null)
         {
             activePromptIndicator.SetActive(false);
         }
     }
 
+    [ContextMenu("Debug/Simulate Interact")]
     public bool TryInteract()
     {
-        if (completedOnce && singleUseOnceCompleted) return false;
+        if (completedOnce && singleUseOnceCompleted)
+        {
+            LogDebug("Station already completed.");
+            return false;
+        }
 
         if (sequenceController == null)
         {
@@ -86,15 +96,9 @@ public class HouseInteractStation : MonoBehaviour
             return false;
         }
 
-        if (sequenceController.IsTutorialAlreadyCompleted())
-        {
-            onLockedInteractAttempted?.Invoke();
-            RefreshStationState();
-            return false;
-        }
-
         if (!sequenceController.IsStepUnlocked(requiredStep))
         {
+            LogDebug($"Station locked. Requires {requiredStep}, current step is {sequenceController.CurrentStep}.");
             onLockedInteractAttempted?.Invoke();
             return false;
         }
@@ -104,11 +108,13 @@ public class HouseInteractStation : MonoBehaviour
             completedOnce = true;
         }
 
+        LogDebug($"Station interacted! Starting {requiredStep}.");
         RefreshStationState();
         onMiniGameStarted?.Invoke();
         return true;
     }
 
+    [ContextMenu("Debug/Reset Station")]
     public void ResetStationState()
     {
         completedOnce = false;
@@ -125,7 +131,6 @@ public class HouseInteractStation : MonoBehaviour
 
         bool isUnlocked = !completedOnce &&
                           sequenceController != null &&
-                          !sequenceController.IsTutorialAlreadyCompleted() &&
                           sequenceController.IsStepUnlocked(requiredStep);
 
         if (activePromptIndicator != null)
@@ -148,5 +153,13 @@ public class HouseInteractStation : MonoBehaviour
         }
 
         wasUnlockedLastCheck = isUnlocked;
+    }
+
+    private void LogDebug(string message)
+    {
+        if (enableDebugLogs)
+        {
+            Debug.Log($"[HouseInteractStation:{gameObject.name}] {message}", this);
+        }
     }
 }
