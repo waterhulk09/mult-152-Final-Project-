@@ -23,6 +23,20 @@ public class HouseMiniGameUI : MonoBehaviour
     [Header("Step 3: Collection Mini-Game UI")]
     [SerializeField] private TMP_Text collectionProgressText;
 
+    private static T GetEntity<T>(Component target, bool includeChildren = false) where T : Component
+    {
+        if (target == null) return null;
+        GameObject entity = target.gameObject;
+        if (entity == null) return null;
+
+        if (entity.TryGetComponent(out T direct))
+        {
+            return direct;
+        }
+
+        return includeChildren ? entity.GetComponentInChildren<T>(true) : null;
+    }
+
     private void Awake()
     {
         if (sequenceController == null)
@@ -80,9 +94,10 @@ public class HouseMiniGameUI : MonoBehaviour
 
         float timeLeft = Mathf.Max(0f, sequenceController.RemainingTime);
 
-        if (timerText != null)
+        TMP_Text activeTimerText = timerText != null ? timerText : GetEntity<TMP_Text>(timerSlider, includeChildren: true);
+        if (activeTimerText != null)
         {
-            timerText.text = $"{timeLeft:0.0}s";
+            activeTimerText.text = $"{timeLeft:0.0}s";
         }
 
         if (timerSlider != null)
@@ -95,7 +110,7 @@ public class HouseMiniGameUI : MonoBehaviour
     private void UpdateSortingUI()
     {
         if (sequenceController == null || sortingProgressText == null) return;
-        sortingProgressText.text = $"Sorted: {sequenceController.SortedCount} / {sequenceController.RequiredSortedItems}";
+        sortingProgressText.text = $"Swaps / Sorted: {sequenceController.SortedCount} / {sequenceController.RequiredSortedItems}";
     }
 
     private void UpdateCollectionUI()
@@ -110,19 +125,14 @@ public class HouseMiniGameUI : MonoBehaviour
     {
         if (sequenceController == null) return;
         sequenceController.CompleteTimedMiniGame();
-        CloseAllPanels();
+        OpenPanelForCurrentStep();
     }
 
     public void OnSortGoodButtonClicked()
     {
         if (sequenceController == null) return;
         sequenceController.RegisterSortedItem(true);
-        UpdateSortingUI();
-
-        if (sequenceController.CurrentStep != HouseMiniGameSequenceController.MiniGameStep.SortingChallenge)
-        {
-            CloseAllPanels();
-        }
+        OpenPanelForCurrentStep();
     }
 
     public void OnSortBadButtonClicked()
@@ -136,11 +146,6 @@ public class HouseMiniGameUI : MonoBehaviour
     {
         if (sequenceController == null) return;
         sequenceController.RegisterCollectedItem();
-        UpdateCollectionUI();
-
-        if (sequenceController.CurrentStep == HouseMiniGameSequenceController.MiniGameStep.Completed)
-        {
-            OpenPanelForCurrentStep();
-        }
+        OpenPanelForCurrentStep();
     }
 }

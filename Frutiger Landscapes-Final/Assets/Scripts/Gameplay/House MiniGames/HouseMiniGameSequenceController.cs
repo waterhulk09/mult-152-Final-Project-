@@ -49,16 +49,31 @@ public class HouseMiniGameSequenceController : MonoBehaviour
     [SerializeField] private int requiredSortedItems = 4;
     [SerializeField] private bool failOnWrongSort = false;
 
-    [Header("Step 2: Book Shelf Test Mechanic")]
-    [SerializeField] [Min(2)] private int shelfSlotCount = 3;
+    [Header("Step 2: 2D Book Row Sorting Mechanic")]
+    [SerializeField] [Range(3, 8)] private int bookCount = 4;
+    [SerializeField] private float bookSpacing = 90f;
+    [SerializeField] private float selectedLiftOffset = 18f;
     [SerializeField] private KeyCode prevSlotKey = KeyCode.LeftArrow;
     [SerializeField] private KeyCode nextSlotKey = KeyCode.RightArrow;
     [SerializeField] private KeyCode placeBookKey = KeyCode.Space;
-    [SerializeField] private string sortingPromptFormat = "Book {0} -> Slot {1} (Arrows + Space)";
+    [SerializeField] private string sortingPromptFormat = "Order 1 -> {0} | Swaps: {1} (Arrows + Space)";
 
     [Header("Step 2: Book Shelf UI (Optional)")]
+    [SerializeField] private RectTransform shelfRowArea;
+    [SerializeField] private RectTransform bookItemTemplate;
     [SerializeField] private TMP_Text sortingStatusLabel;
     [SerializeField] private List<Image> shelfSlotHighlights = new List<Image>();
+    [SerializeField] private List<Color> bookColors = new List<Color>
+    {
+        new Color(0.85f, 0.25f, 0.25f),
+        new Color(0.25f, 0.65f, 0.35f),
+        new Color(0.25f, 0.45f, 0.85f),
+        new Color(0.90f, 0.72f, 0.20f),
+        new Color(0.68f, 0.32f, 0.85f),
+        new Color(0.20f, 0.75f, 0.78f),
+        new Color(0.92f, 0.48f, 0.20f),
+        new Color(0.55f, 0.58f, 0.65f)
+    };
     [SerializeField] private Color selectedSlotColor = Color.yellow;
     [SerializeField] private Color unselectedSlotColor = Color.white;
 
@@ -107,8 +122,12 @@ public class HouseMiniGameSequenceController : MonoBehaviour
     private int markerDirection = 1;
     private float fillProgress;
 
+    private readonly List<int> currentBookOrder = new List<int>();
+    private readonly List<int> previousBookOrder = new List<int>();
+    private readonly List<RectTransform> spawnedBookItems = new List<RectTransform>();
     private int selectedShelfSlot;
-    private int targetShelfSlot;
+    private int heldBookIndex = -1;
+    private int shuffleCounter;
 
     private RectTransform activeCoinInstance;
     private Vector2 collectorAnchoredPos;
@@ -122,6 +141,20 @@ public class HouseMiniGameSequenceController : MonoBehaviour
     public int RequiredSortedItems => requiredSortedItems;
     public int CollectedCount => collectedCount;
     public int RequiredCollectedItems => requiredCollectedItems;
+
+    private static T GetEntity<T>(Component target, bool includeChildren = false) where T : Component
+    {
+        if (target == null) return null;
+        GameObject entity = target.gameObject;
+        if (entity == null) return null;
+
+        if (entity.TryGetComponent(out T direct))
+        {
+            return direct;
+        }
+
+        return includeChildren ? entity.GetComponentInChildren<T>(true) : null;
+    }
 
     private void OnEnable()
     {
@@ -138,6 +171,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
     private void OnDisable()
     {
         ClearSpawnedCoin();
+        ClearSpawnedBooks();
     }
 
     private void Update()
@@ -182,6 +216,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
         remainingTime = timedDurationSeconds;
         timerRunning = false;
         ClearSpawnedCoin();
+        ClearSpawnedBooks();
 
         LogDebug("Sequence started.");
         onSequenceStarted?.Invoke();
@@ -200,12 +235,12 @@ public class HouseMiniGameSequenceController : MonoBehaviour
         markerNormalized = 0f;
         markerDirection = 1;
         selectedShelfSlot = 0;
+        heldBookIndex = -1;
+        previousBookOrder.Clear();
         ClearSpawnedCoin();
+        ClearSpawnedBooks();
 
-        foreach (HouseInteractStation station in FindObjectsByType<HouseInteractStation>(FindObjectsInactive.Include))
-        {
-            station.ResetStationState();
-        }
+        ResetStationsIfPresent();
 
         UpdateTimingBarVisuals();
         UpdateSortingShelfVisuals();
@@ -221,6 +256,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
         remainingTime = timedDurationSeconds;
         timerRunning = true;
         ClearSpawnedCoin();
+        ClearSpawnedBooks();
 
         fillProgress = 0f;
         markerNormalized = 0f;
@@ -235,7 +271,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
 
         ApplyStepVisualRoots();
         RefreshAllStationsAndUI();
-        LogDebug($"Timed step started ({timedDurationSeconds}s).");
+        LogDebug("Timed step started.");
         onTimedStepStarted?.Invoke();
     }
 
@@ -259,12 +295,12 @@ public class HouseMiniGameSequenceController : MonoBehaviour
             if (hitTarget)
             {
                 fillProgress = Mathf.Clamp01(fillProgress + fillPerHit);
-                LogDebug($"Timing hit! Fill: {fillProgress:P0}");
+                LogDebug("Timing hit! Fill: " + Mathf.RoundToInt(fillProgress * 100f) + "%");
             }
             else
             {
                 fillProgress = Mathf.Clamp01(fillProgress - missPenalty);
-                LogDebug($"Timing miss! Fill: {fillProgress:P0}");
+                LogDebug("Timing miss! Fill: " + Mathf.RoundToInt(fillProgress * 100f) + "%");
             }
 
             if (fillProgress >= 1f)
@@ -319,7 +355,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
     {
         if (currentStep != MiniGameStep.TimedChallenge)
         {
-            LogDebug($"Ignored CompleteTimedMiniGame() because currentStep is {currentStep}.");
+            LogDebug("Ignored CompleteTimedMiniGame() because step is not TimedChallenge.");
             return;
         }
 
@@ -337,19 +373,142 @@ public class HouseMiniGameSequenceController : MonoBehaviour
         sortedCount = 0;
         timerRunning = false;
         selectedShelfSlot = 0;
+        heldBookIndex = -1;
         ClearSpawnedCoin();
-        PickNextTargetShelfSlot();
+
+        SetupRandomizedBookRow();
         UpdateSortingShelfVisuals();
 
         ApplyStepVisualRoots();
         RefreshAllStationsAndUI();
-        LogDebug($"Sorting step started (0/{requiredSortedItems}).");
+        LogDebug("Sorting step started with order: " + string.Join(", ", currentBookOrder));
         onSortingStepStarted?.Invoke();
+    }
+
+    private void SetupRandomizedBookRow()
+    {
+        int count = Mathf.Clamp(bookCount, 2, 12);
+        currentBookOrder.Clear();
+        for (int i = 0; i < count; i++)
+        {
+            currentBookOrder.Add(i + 1);
+        }
+
+        ShuffleBooksFreshly();
+        previousBookOrder.Clear();
+        previousBookOrder.AddRange(currentBookOrder);
+        RebuildBookRowVisuals();
+    }
+
+    private void ShuffleBooksFreshly()
+    {
+        int count = currentBookOrder.Count;
+        if (count <= 1) return;
+
+        shuffleCounter++;
+       int freshSeed = unchecked((int)(DateTime.UtcNow.Ticks ^ (shuffleCounter * 7919) ^ GetEntityId().GetHashCode()));
+        System.Random rng = new System.Random(freshSeed);
+
+        for (int attempt = 0; attempt < 40; attempt++)
+        {
+            for (int i = count - 1; i > 0; i--)
+            {
+                int j = rng.Next(0, i + 1);
+                int temp = currentBookOrder[i];
+                currentBookOrder[i] = currentBookOrder[j];
+                currentBookOrder[j] = temp;
+            }
+
+            if (!IsBookRowSorted() && !MatchesPreviousOrder())
+            {
+                return;
+            }
+        }
+
+        if (IsBookRowSorted() || MatchesPreviousOrder())
+        {
+            int first = 0;
+            int second = (previousBookOrder.Count == count && currentBookOrder[0] == previousBookOrder[0] && currentBookOrder[1] == previousBookOrder[1])
+                ? count - 1
+                : 1;
+            int tmp = currentBookOrder[first];
+            currentBookOrder[first] = currentBookOrder[second];
+            currentBookOrder[second] = tmp;
+        }
+    }
+
+    private bool MatchesPreviousOrder()
+    {
+        if (previousBookOrder.Count != currentBookOrder.Count) return false;
+        for (int i = 0; i < currentBookOrder.Count; i++)
+        {
+            if (currentBookOrder[i] != previousBookOrder[i])
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private bool IsBookRowSorted()
+    {
+        for (int i = 0; i < currentBookOrder.Count; i++)
+        {
+            if (currentBookOrder[i] != i + 1)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private int CountBooksInCorrectSpot()
+    {
+        int inPlace = 0;
+        for (int i = 0; i < currentBookOrder.Count; i++)
+        {
+            if (currentBookOrder[i] == i + 1)
+            {
+                inPlace++;
+            }
+        }
+        return inPlace;
+    }
+
+    private void RebuildBookRowVisuals()
+    {
+        ClearSpawnedBooks();
+        if (shelfRowArea == null || bookItemTemplate == null) return;
+
+        int count = currentBookOrder.Count;
+        float totalWidth = (count - 1) * bookSpacing;
+        float startX = -totalWidth * 0.5f;
+
+        for (int i = 0; i < count; i++)
+        {
+            RectTransform bookRect = Instantiate(bookItemTemplate, shelfRowArea);
+            bookRect.gameObject.SetActive(true);
+            bookRect.anchoredPosition = new Vector2(startX + i * bookSpacing, 0f);
+            spawnedBookItems.Add(bookRect);
+        }
+    }
+
+    private void ClearSpawnedBooks()
+    {
+        for (int i = 0; i < spawnedBookItems.Count; i++)
+        {
+            if (spawnedBookItems[i] != null)
+            {
+                Destroy(spawnedBookItems[i].gameObject);
+            }
+        }
+        spawnedBookItems.Clear();
     }
 
     private void UpdateSortingShelfMechanic()
     {
-        int slots = Mathf.Max(2, shelfSlotCount);
+        int slots = Mathf.Max(2, currentBookOrder.Count);
+        selectedShelfSlot = Mathf.Clamp(selectedShelfSlot, 0, slots - 1);
         bool slotChanged = false;
 
         if (Input.GetKeyDown(prevSlotKey))
@@ -370,31 +529,84 @@ public class HouseMiniGameSequenceController : MonoBehaviour
 
         if (Input.GetKeyDown(placeBookKey))
         {
-            bool isCorrect = selectedShelfSlot == targetShelfSlot;
-            RegisterSortedItem(isCorrect);
-            if (currentStep == MiniGameStep.SortingChallenge)
+            if (heldBookIndex < 0)
             {
-                PickNextTargetShelfSlot();
+                heldBookIndex = selectedShelfSlot;
+                LogDebug("Picked up book #" + currentBookOrder[heldBookIndex] + " at slot " + (heldBookIndex + 1));
                 UpdateSortingShelfVisuals();
+            }
+            else if (heldBookIndex == selectedShelfSlot)
+            {
+                heldBookIndex = -1;
+                LogDebug("Put book back down.");
+                UpdateSortingShelfVisuals();
+            }
+            else
+            {
+                int first = heldBookIndex;
+                int second = selectedShelfSlot;
+                int temp = currentBookOrder[first];
+                currentBookOrder[first] = currentBookOrder[second];
+                currentBookOrder[second] = temp;
+                heldBookIndex = -1;
+
+                sortedCount++;
+                LogDebug("Swapped slots " + (first + 1) + " and " + (second + 1) + ". Order: " + string.Join(", ", currentBookOrder));
+
+                if (IsBookRowSorted())
+                {
+                    UpdateSortingShelfVisuals();
+                    RegisterSortedItem(true);
+                }
+                else if (failOnWrongSort && CountBooksInCorrectSpot() == 0)
+                {
+                    RegisterSortedItem(false);
+                }
+                else
+                {
+                    UpdateSortingShelfVisuals();
+                }
             }
         }
     }
 
-    private void PickNextTargetShelfSlot()
-    {
-        int slots = Mathf.Max(2, shelfSlotCount);
-        targetShelfSlot = UnityEngine.Random.Range(0, slots);
-    }
-
     private void UpdateSortingShelfVisuals()
     {
+        int totalBooks = currentBookOrder.Count;
+        int inPlace = CountBooksInCorrectSpot();
+
         if (sortingStatusLabel != null)
         {
-            sortingStatusLabel.text = string.Format(
-                sortingPromptFormat,
-                sortedCount + 1,
-                targetShelfSlot + 1
-            ) + $" [{sortedCount}/{Mathf.Max(1, requiredSortedItems)}]";
+            string heldText = heldBookIndex >= 0 ? " | Holding #" + currentBookOrder[heldBookIndex] : "";
+            sortingStatusLabel.text = string.Format(sortingPromptFormat, totalBooks, sortedCount) + " (" + inPlace + "/" + totalBooks + " in spot" + heldText + ")";
+        }
+
+        float totalWidth = totalBooks > 1 ? (totalBooks - 1) * bookSpacing : 0f;
+        float startX = -totalWidth * 0.5f;
+
+        for (int i = 0; i < spawnedBookItems.Count && i < totalBooks; i++)
+        {
+            RectTransform bookRect = spawnedBookItems[i];
+            if (bookRect == null) continue;
+
+            bool isSelected = i == selectedShelfSlot;
+            bool isHeld = i == heldBookIndex;
+            float lift = isHeld ? selectedLiftOffset * 1.4f : (isSelected ? selectedLiftOffset : 0f);
+            bookRect.anchoredPosition = new Vector2(startX + i * bookSpacing, lift);
+
+            int bookNumber = currentBookOrder[i];
+            Image bookImg = GetEntity<Image>(bookRect);
+            if (bookImg != null && bookColors.Count > 0)
+            {
+                Color baseCol = bookColors[(bookNumber - 1) % bookColors.Count];
+                bookImg.color = isHeld ? Color.Lerp(baseCol, Color.white, 0.35f) : baseCol;
+            }
+
+            TMP_Text label = GetEntity<TMP_Text>(bookRect, includeChildren: true);
+            if (label != null)
+            {
+                label.text = bookNumber.ToString();
+            }
         }
 
         for (int i = 0; i < shelfSlotHighlights.Count; i++)
@@ -415,7 +627,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
     {
         if (currentStep != MiniGameStep.SortingChallenge)
         {
-            LogDebug($"Ignored RegisterSortedItem() because currentStep is {currentStep}.");
+            LogDebug("Ignored RegisterSortedItem() because step is not SortingChallenge.");
             return;
         }
 
@@ -425,27 +637,19 @@ public class HouseMiniGameSequenceController : MonoBehaviour
             if (failOnWrongSort)
             {
                 sortedCount = 0;
+                heldBookIndex = -1;
+                SetupRandomizedBookRow();
                 RefreshAllStationsAndUI();
             }
             UpdateSortingShelfVisuals();
             return;
         }
 
-        sortedCount = Mathf.Min(sortedCount + 1, Mathf.Max(1, requiredSortedItems));
         ReportGoalProgress(sortingGoalIndex, 1);
         RefreshAllStationsAndUI();
-        LogDebug($"Sorted item registered ({sortedCount}/{requiredSortedItems}).");
-
-        if (sortedCount >= Mathf.Max(1, requiredSortedItems))
-        {
-            LogDebug("Sorting step completed.");
-            onSortingStepCompleted?.Invoke();
-            BeginCollectionStep();
-        }
-        else
-        {
-            UpdateSortingShelfVisuals();
-        }
+        LogDebug("Book row sorted! Advancing to collection step.");
+        onSortingStepCompleted?.Invoke();
+        BeginCollectionStep();
     }
 
     [ContextMenu("Debug/Begin Collection Step")]
@@ -455,6 +659,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
         collectedCount = 0;
         timerRunning = false;
         collectorAnchoredPos = Vector2.zero;
+        ClearSpawnedBooks();
 
         if (collectorMarker != null)
         {
@@ -466,7 +671,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
 
         ApplyStepVisualRoots();
         RefreshAllStationsAndUI();
-        LogDebug($"Collection step started (0/{requiredCollectedItems}).");
+        LogDebug("Collection step started.");
         onCollectionStepStarted?.Invoke();
     }
 
@@ -548,7 +753,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
     {
         if (collectionStatusLabel != null)
         {
-            collectionStatusLabel.text = $"Coins: {collectedCount}/{Mathf.Max(1, requiredCollectedItems)} (WASD / Arrows)";
+            collectionStatusLabel.text = "Coins: " + collectedCount + "/" + Mathf.Max(1, requiredCollectedItems) + " (WASD / Arrows)";
         }
     }
 
@@ -557,14 +762,14 @@ public class HouseMiniGameSequenceController : MonoBehaviour
     {
         if (currentStep != MiniGameStep.CollectionChallenge)
         {
-            LogDebug($"Ignored RegisterCollectedItem() because currentStep is {currentStep}.");
+            LogDebug("Ignored RegisterCollectedItem() because step is not CollectionChallenge.");
             return;
         }
 
         collectedCount = Mathf.Min(collectedCount + 1, Mathf.Max(1, requiredCollectedItems));
         ReportGoalProgress(collectionGoalIndex, 1);
         RefreshAllStationsAndUI();
-        LogDebug($"Collected item registered ({collectedCount}/{requiredCollectedItems}).");
+        LogDebug("Collected item registered (" + collectedCount + "/" + requiredCollectedItems + ").");
 
         if (collectedCount >= Mathf.Max(1, requiredCollectedItems))
         {
@@ -584,6 +789,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
         currentStep = MiniGameStep.Completed;
         timerRunning = false;
         ClearSpawnedCoin();
+        ClearSpawnedBooks();
 
         if (!string.IsNullOrWhiteSpace(questTitle) && QuestProgress.Instance != null)
         {
@@ -625,6 +831,14 @@ public class HouseMiniGameSequenceController : MonoBehaviour
             collectionStepRoot.SetActive(currentStep == MiniGameStep.CollectionChallenge);
     }
 
+    private void ResetStationsIfPresent()
+    {
+        foreach (HouseInteractStation station in FindObjectsByType<HouseInteractStation>(FindObjectsInactive.Include))
+        {
+            station.ResetStationState();
+        }
+    }
+
     private void RefreshAllStationsAndUI()
     {
         foreach (HouseInteractStation station in FindObjectsByType<HouseInteractStation>(FindObjectsInactive.Exclude))
@@ -648,7 +862,7 @@ public class HouseMiniGameSequenceController : MonoBehaviour
     {
         if (enableDebugLogs)
         {
-            Debug.Log($"[HouseMiniGameSequence] {message}", this);
+            Debug.Log("[HouseMiniGameSequence] " + message, this);
         }
     }
 }
