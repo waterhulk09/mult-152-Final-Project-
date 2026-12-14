@@ -4,10 +4,12 @@ using UnityEngine.UI;
 
 public class HouseMiniGameUI : MonoBehaviour
 {
-    [Header("Controller Reference")]
-    [SerializeField] private HouseMiniGameSequenceController sequenceController;
+    [Header("Standalone Mini-Game References (Optional - Auto-Found)")]
+    [SerializeField] private TimedMiniGame timedMiniGame;
+    [SerializeField] private GridSortingMiniGame gridSortingMiniGame;
+    [SerializeField] private CoinCollectionMiniGame coinCollectionMiniGame;
 
-    [Header("Mini-Game UI Panels (Step Roots)")]
+    [Header("Mini-Game UI Panels")]
     [SerializeField] private GameObject timedPanel;
     [SerializeField] private GameObject sortingPanel;
     [SerializeField] private GameObject collectionPanel;
@@ -22,6 +24,7 @@ public class HouseMiniGameUI : MonoBehaviour
 
     [Header("Step 3: Collection Mini-Game UI")]
     [SerializeField] private TMP_Text collectionProgressText;
+    [SerializeField] private int requiredCollectedFallback = 3;
 
     private static T GetEntity<T>(Component target, bool includeChildren = false) where T : Component
     {
@@ -39,46 +42,85 @@ public class HouseMiniGameUI : MonoBehaviour
 
     private void Awake()
     {
-        if (sequenceController == null)
-        {
-            sequenceController = FindAnyObjectByType<HouseMiniGameSequenceController>(FindObjectsInactive.Exclude);
-        }
+        ResolveMiniGameReferences();
     }
 
     private void Start()
     {
+        CloseAllPanels();
         RefreshAllUI();
     }
 
     private void Update()
     {
-        if (sequenceController == null) return;
-
-        if (sequenceController.CurrentStep == HouseMiniGameSequenceController.MiniGameStep.TimedChallenge)
+        if (timedMiniGame != null && timedMiniGame.IsRunning)
         {
             UpdateTimerUI();
         }
+
+        if (gridSortingMiniGame != null && gridSortingMiniGame.IsRunning)
+        {
+            UpdateSortingUI();
+        }
+
+        if (coinCollectionMiniGame != null && coinCollectionMiniGame.IsRunning)
+        {
+            UpdateCollectionUI();
+        }
     }
 
-    public void OpenPanelForCurrentStep()
+    private void ResolveMiniGameReferences()
     {
-        if (sequenceController == null) return;
+        if (timedMiniGame == null)
+        {
+            timedMiniGame = FindAnyObjectByType<TimedMiniGame>(FindObjectsInactive.Include);
+        }
 
-        var step = sequenceController.CurrentStep;
-        if (timedPanel != null) timedPanel.SetActive(step == HouseMiniGameSequenceController.MiniGameStep.TimedChallenge);
-        if (sortingPanel != null) sortingPanel.SetActive(step == HouseMiniGameSequenceController.MiniGameStep.SortingChallenge);
-        if (collectionPanel != null) collectionPanel.SetActive(step == HouseMiniGameSequenceController.MiniGameStep.CollectionChallenge);
-        if (completedPanel != null) completedPanel.SetActive(step == HouseMiniGameSequenceController.MiniGameStep.Completed);
+        if (gridSortingMiniGame == null)
+        {
+            gridSortingMiniGame = FindAnyObjectByType<GridSortingMiniGame>(FindObjectsInactive.Include);
+        }
 
-        RefreshAllUI();
+        if (coinCollectionMiniGame == null)
+        {
+            coinCollectionMiniGame = FindAnyObjectByType<CoinCollectionMiniGame>(FindObjectsInactive.Include);
+        }
+    }
+
+    public void OpenTimedPanel()
+    {
+        SetActivePanel(timedPanel);
+        UpdateTimerUI();
+    }
+
+    public void OpenSortingPanel()
+    {
+        SetActivePanel(sortingPanel);
+        UpdateSortingUI();
+    }
+
+    public void OpenCollectionPanel()
+    {
+        SetActivePanel(collectionPanel);
+        UpdateCollectionUI();
+    }
+
+    public void OpenCompletedPanel()
+    {
+        SetActivePanel(completedPanel);
     }
 
     public void CloseAllPanels()
     {
-        if (timedPanel != null) timedPanel.SetActive(false);
-        if (sortingPanel != null) sortingPanel.SetActive(false);
-        if (collectionPanel != null) collectionPanel.SetActive(false);
-        if (completedPanel != null) completedPanel.SetActive(false);
+        SetActivePanel(null);
+    }
+
+    private void SetActivePanel(GameObject activePanel)
+    {
+        if (timedPanel != null) timedPanel.SetActive(timedPanel == activePanel);
+        if (sortingPanel != null) sortingPanel.SetActive(sortingPanel == activePanel);
+        if (collectionPanel != null) collectionPanel.SetActive(collectionPanel == activePanel);
+        if (completedPanel != null) completedPanel.SetActive(completedPanel == activePanel);
     }
 
     public void RefreshAllUI()
@@ -90,9 +132,9 @@ public class HouseMiniGameUI : MonoBehaviour
 
     private void UpdateTimerUI()
     {
-        if (sequenceController == null) return;
+        if (timedMiniGame == null) return;
 
-        float timeLeft = Mathf.Max(0f, sequenceController.RemainingTime);
+        float timeLeft = Mathf.Max(0f, timedMiniGame.RemainingTime);
 
         TMP_Text activeTimerText = timerText != null ? timerText : GetEntity<TMP_Text>(timerSlider, includeChildren: true);
         if (activeTimerText != null)
@@ -102,50 +144,35 @@ public class HouseMiniGameUI : MonoBehaviour
 
         if (timerSlider != null)
         {
-            float duration = Mathf.Max(0.01f, sequenceController.TimedDurationSeconds);
+            float duration = Mathf.Max(0.01f, timedMiniGame.TimedDurationSeconds);
             timerSlider.value = Mathf.Clamp01(timeLeft / duration);
         }
     }
 
     private void UpdateSortingUI()
     {
-        if (sequenceController == null || sortingProgressText == null) return;
-        sortingProgressText.text = $"Swaps / Sorted: {sequenceController.SortedCount} / {sequenceController.RequiredSortedItems}";
+        if (gridSortingMiniGame == null || sortingProgressText == null) return;
+        sortingProgressText.text = $"Swaps: {gridSortingMiniGame.SwapCount}";
     }
 
     private void UpdateCollectionUI()
     {
-        if (sequenceController == null || collectionProgressText == null) return;
-        collectionProgressText.text = $"Collected: {sequenceController.CollectedCount} / {sequenceController.RequiredCollectedItems}";
+        if (coinCollectionMiniGame == null || collectionProgressText == null) return;
+        int targetCount = Mathf.Max(1, requiredCollectedFallback);
+        collectionProgressText.text = $"Collected: {coinCollectionMiniGame.CollectedCount} / {targetCount}";
     }
 
-    // --- Wire these directly to UI Button OnClick() events ---
+    // --- Optional UI Button OnClick() helpers ---
 
     public void OnTimedWinButtonClicked()
     {
-        if (sequenceController == null) return;
-        sequenceController.CompleteTimedMiniGame();
-        OpenPanelForCurrentStep();
-    }
-
-    public void OnSortGoodButtonClicked()
-    {
-        if (sequenceController == null) return;
-        sequenceController.RegisterSortedItem(true);
-        OpenPanelForCurrentStep();
-    }
-
-    public void OnSortBadButtonClicked()
-    {
-        if (sequenceController == null) return;
-        sequenceController.RegisterSortedItem(false);
-        UpdateSortingUI();
+        if (timedMiniGame == null) return;
+        timedMiniGame.CompleteMiniGame();
     }
 
     public void OnCollectButtonClicked()
     {
-        if (sequenceController == null) return;
-        sequenceController.RegisterCollectedItem();
-        OpenPanelForCurrentStep();
+        if (coinCollectionMiniGame == null) return;
+        UpdateCollectionUI();
     }
 }
