@@ -13459,7 +13459,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   includeChildCollidersOnClick: 1
-  isTutorialQuest: 0
+  isTutorialQuest: 1
   playerTag: Player
   disableAfterGrant: 0
   promptIndicator: {fileID: 0}
@@ -13660,6 +13660,22 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &1836475344 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6630804746302200301, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
+  m_PrefabInstance: {fileID: 6301117117415786908}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1888880305 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8690889304812995594, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
+  m_PrefabInstance: {fileID: 6301117117415786908}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &1929029267
 GameObject:
   m_ObjectHideFlags: 0
@@ -15484,6 +15500,14 @@ PrefabInstance:
       propertyPath: questManager
       value: 
       objectReference: {fileID: 824954307}
+    - target: {fileID: 6012582790765483016, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
+      propertyPath: progressFillImage
+      value: 
+      objectReference: {fileID: 1888880305}
+    - target: {fileID: 6012582790765483016, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
+      propertyPath: sliderRootToToggle
+      value: 
+      objectReference: {fileID: 1836475344}
     - target: {fileID: 6307708809984990976, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
