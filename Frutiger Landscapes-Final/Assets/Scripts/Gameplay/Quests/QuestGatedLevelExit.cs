@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -17,6 +18,7 @@ public class QuestGatedLevelExit : MonoBehaviour
 
     [Header("Locked Feedback")]
     [SerializeField] private TMP_Text lockedPromptText;
+    [SerializeField] private string grabQuestMessage = "Accept the quest first before using this exit!";
     [SerializeField] private string lockedMessage = "Complete the quest before entering the exit!";
     [SerializeField] private float promptDuration = 2.5f;
     [SerializeField] private UnityEvent onExitBlocked;
@@ -37,7 +39,7 @@ public class QuestGatedLevelExit : MonoBehaviour
     {
         if (lockedPromptText != null && promptTimer > 0f)
         {
-            promptTimer -= Time.deltaTime;
+            promptTimer -= Time.unscaledDeltaTime;
             if (promptTimer <= 0f)
             {
                 lockedPromptText.gameObject.SetActive(false);
@@ -49,14 +51,14 @@ public class QuestGatedLevelExit : MonoBehaviour
     {
         if (isTransitioning || !other.CompareTag(playerTag)) return;
 
-        if (IsQuestComplete())
+        if (CanExitLevel(out string blockReason))
         {
             onExitUnlocked?.Invoke();
             isTransitioning = true;
 
             if (transitionDelay > 0f)
             {
-                Invoke(nameof(LoadNextScene), transitionDelay);
+                StartCoroutine(DelayedLoadNextScene());
             }
             else
             {
@@ -65,55 +67,88 @@ public class QuestGatedLevelExit : MonoBehaviour
         }
         else
         {
-            ShowLockedFeedback();
+            ShowLockedFeedback(blockReason);
             onExitBlocked?.Invoke();
         }
     }
 
+    private IEnumerator DelayedLoadNextScene()
+    {
+        yield return new WaitForSecondsRealtime(transitionDelay);
+        LoadNextScene();
+    }
+
     private void LoadNextScene()
     {
-        if (!string.IsNullOrEmpty(nextSceneName))
+        if (string.IsNullOrEmpty(nextSceneName))
+        {
+            isTransitioning = false;
+            return;
+        }
+
+        Time.timeScale = 1f;
+
+        if (LevelLoadingScreen.Instance != null)
+        {
+            LevelLoadingScreen.Instance.LoadLevel(nextSceneName);
+        }
+        else
         {
             SceneManager.LoadScene(nextSceneName);
         }
     }
 
-    private void ShowLockedFeedback()
+    private void ShowLockedFeedback(string message)
     {
+        string textToShow = string.IsNullOrEmpty(message) ? lockedMessage : message;
+
         if (lockedPromptText != null)
         {
-            lockedPromptText.text = lockedMessage;
+            lockedPromptText.text = textToShow;
             lockedPromptText.gameObject.SetActive(true);
             promptTimer = promptDuration;
         }
         else
         {
-            Debug.Log(lockedMessage);
+            Debug.Log(textToShow);
         }
     }
 
-    private bool IsQuestComplete()
+    private bool CanExitLevel(out string blockReason)
     {
+        blockReason = lockedMessage;
         QuestProgress progress = QuestProgress.Instance ?? FindAnyObjectByType<QuestProgress>();
 
         if (!string.IsNullOrEmpty(requiredQuestTitle))
         {
             if (questManager == null || questManager.activeQuests == null)
+            {
+                blockReason = grabQuestMessage;
                 return false;
+            }
 
             foreach (Quest quest in questManager.activeQuests)
             {
                 if (quest == null || quest.information.title != requiredQuestTitle)
                     continue;
 
+                // Quest has been accepted/grabbed; now check completion
                 if (progress != null)
                 {
                     progress.EvaluateQuestCompletion(quest);
                 }
 
-                return quest.completed;
+                if (!quest.completed)
+                {
+                    blockReason = lockedMessage;
+                    return false;
+                }
+
+                return true;
             }
 
+            // Required quest is not in activeQuests, meaning it wasn't grabbed yet
+            blockReason = grabQuestMessage;
             return false;
         }
 
@@ -126,10 +161,19 @@ public class QuestGatedLevelExit : MonoBehaviour
 
             if (questManager != null && questManager.activeQuests != null)
             {
+                if (questManager.activeQuests.Count == 0)
+                {
+                    blockReason = grabQuestMessage;
+                    return false;
+                }
+
                 foreach (Quest quest in questManager.activeQuests)
                 {
                     if (quest != null && !quest.completed)
+                    {
+                        blockReason = lockedMessage;
                         return false;
+                    }
                 }
                 return true;
             }
