@@ -13,6 +13,8 @@ public class SaveSystem : MonoBehaviour
 
     private string savePath;
 
+    public string SaveFilePath => savePath;
+
     private void Awake()
     {
         savePath = Path.Combine(
@@ -23,6 +25,58 @@ public class SaveSystem : MonoBehaviour
     private void Start()
     {
         LoadGame();
+    }
+
+    public bool HasSaveFile()
+    {
+        return !string.IsNullOrEmpty(savePath) && File.Exists(savePath);
+    }
+
+    public string GetRawSaveJson()
+    {
+        if (!HasSaveFile())
+        {
+            return "No save file found.";
+        }
+
+        return File.ReadAllText(savePath);
+    }
+
+    public SaveData LoadSaveDataPreview()
+    {
+        if (!HasSaveFile())
+        {
+            return null;
+        }
+
+        string json = File.ReadAllText(savePath);
+        return JsonUtility.FromJson<SaveData>(json);
+    }
+
+    public string GetSaveSummaryText()
+    {
+        SaveData data = LoadSaveDataPreview();
+        if (data == null)
+        {
+            return "Save Slot: Empty\nNo save file found.";
+        }
+
+        int questCount = data.quests != null ? data.quests.Count : 0;
+        int completedCount = 0;
+        if (data.quests != null)
+        {
+            foreach (QuestSaveEntry q in data.quests)
+            {
+                if (q != null && q.completed)
+                {
+                    completedCount++;
+                }
+            }
+        }
+
+        return $"Save File: save.json\n" +
+               $"Position: ({data.playerPosX:F1}, {data.playerPosY:F1}, {data.playerPosZ:F1})\n" +
+               $"Quests: {completedCount}/{questCount} completed";
     }
 
     public void SaveGame()

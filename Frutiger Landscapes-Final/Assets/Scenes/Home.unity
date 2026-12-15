@@ -63325,6 +63325,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 42741801}
     - target: {fileID: 24364462129547191, guid: f2946cfb9c889c34b954911c3ee76355, type: 3}
+      propertyPath: nextSceneName
+      value: City
+      objectReference: {fileID: 0}
+    - target: {fileID: 24364462129547191, guid: f2946cfb9c889c34b954911c3ee76355, type: 3}
       propertyPath: lockedPromptText
       value: 
       objectReference: {fileID: 208589771}

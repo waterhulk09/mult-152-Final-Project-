@@ -4,12 +4,23 @@ using UnityEngine.InputSystem;
 public class SaveLoadInput : MonoBehaviour
 {
     [SerializeField] private SaveSystem saveSystem;
+    [SerializeField] private SaveFileMenuUI saveFileMenuUI;
 
     private InputAction saveAction;
     private InputAction loadAction;
 
     private void Awake()
     {
+        if (saveSystem == null)
+        {
+            saveSystem = FindAnyObjectByType<SaveSystem>();
+        }
+
+        if (saveFileMenuUI == null)
+        {
+            saveFileMenuUI = FindAnyObjectByType<SaveFileMenuUI>();
+        }
+
         var actions = InputSystem.actions;
         if (actions != null)
         {
@@ -23,11 +34,13 @@ public class SaveLoadInput : MonoBehaviour
         if (saveAction != null)
         {
             saveAction.performed += OnSavePerformed;
+            saveAction.Enable();
         }
 
         if (loadAction != null)
         {
             loadAction.performed += OnLoadPerformed;
+            loadAction.Enable();
         }
     }
 
@@ -36,11 +49,13 @@ public class SaveLoadInput : MonoBehaviour
         if (saveAction != null)
         {
             saveAction.performed -= OnSavePerformed;
+            saveAction.Disable();
         }
 
         if (loadAction != null)
         {
             loadAction.performed -= OnLoadPerformed;
+            loadAction.Disable();
         }
     }
 
@@ -60,13 +75,27 @@ public class SaveLoadInput : MonoBehaviour
         {
             saveSystem.SaveGame();
         }
+
+        RefreshSaveUI();
     }
 
     public void Load()
     {
+        Time.timeScale = 1f;
+
         if (saveSystem != null)
         {
             saveSystem.LoadGame();
+        }
+
+        RefreshSaveUI();
+    }
+
+    private void RefreshSaveUI()
+    {
+        if (saveFileMenuUI != null && saveFileMenuUI.isActiveAndEnabled)
+        {
+            saveFileMenuUI.RefreshUI();
         }
     }
 }

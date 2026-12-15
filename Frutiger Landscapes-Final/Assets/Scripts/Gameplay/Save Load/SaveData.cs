@@ -5,7 +5,6 @@ using UnityEngine;
 [Serializable]
 public class PlayerSave
 {
-    public int playerHealth;
 
     public float playerPosX;
     public float playerPosY;
