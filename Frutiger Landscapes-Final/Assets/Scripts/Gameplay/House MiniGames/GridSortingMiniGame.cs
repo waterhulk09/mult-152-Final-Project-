@@ -27,6 +27,11 @@ public class GridSortingMiniGame : MonoBehaviour
     [SerializeField] [Range(0f, 1f)] private float randomMinSaturation = 0.45f;
     [SerializeField] [Range(0f, 1f)] private float randomMinValue = 0.75f;
 
+    [Header("Randomize Target Order")]
+    [SerializeField] private bool randomizeTargetOrderOnStart = true;
+    [SerializeField] private bool randomizeTargetOrderOnPress = false;
+    [SerializeField] private bool randomizeOnEverySwap = false;
+
     [Header("4x4 Grid Sorting Mechanic")]
     [SerializeField] [Range(4, 16)] private int slotCount = 16;
     [SerializeField] [Range(2, 6)] private int gridColumns = 4;
@@ -74,6 +79,7 @@ public class GridSortingMiniGame : MonoBehaviour
 
     private readonly List<int> currentOrder = new List<int>();
     private readonly List<int> previousOrder = new List<int>();
+    private readonly List<int> targetSequence = new List<int>();
     private readonly List<RectTransform> spawnedTiles = new List<RectTransform>();
     private readonly List<Color> seedColors = new List<Color>();
     private readonly List<Sprite> seedSprites = new List<Sprite>();
@@ -210,6 +216,15 @@ public class GridSortingMiniGame : MonoBehaviour
             currentOrder.Add((i % typeCount) + 1);
         }
 
+        if (randomizeTargetOrderOnStart)
+        {
+            RandomizeTargetSequence();
+        }
+        else
+        {
+            ResetTargetSequenceToDefault();
+        }
+
         ShuffleOrderFreshly();
         previousOrder.Clear();
         previousOrder.AddRange(currentOrder);
@@ -237,6 +252,91 @@ public class GridSortingMiniGame : MonoBehaviour
         }
 
         RebuildGridVisuals();
+    }
+
+    private void ResetTargetSequenceToDefault()
+    {
+        targetSequence.Clear();
+        int cols = Mathf.Max(1, gridColumns);
+        int typeCount = Mathf.Max(1, seedColors.Count);
+        int rowPatternLength = Mathf.Min(cols, typeCount);
+
+        for (int i = 0; i < rowPatternLength; i++)
+        {
+            targetSequence.Add((i % typeCount) + 1);
+        }
+    }
+
+    private void RandomizeTargetSequence()
+    {
+        int typeCount = Mathf.Max(1, seedColors.Count);
+        if (typeCount <= 1)
+        {
+            ResetTargetSequenceToDefault();
+            return;
+        }
+
+        int cols = Mathf.Max(1, gridColumns);
+        int length = Mathf.Min(cols, typeCount);
+
+        List<int> pool = new List<int>(typeCount);
+        for (int n = 1; n <= typeCount; n++)
+        {
+            pool.Add(n);
+        }
+
+        shuffleCounter++;
+        int seed = unchecked((int)(DateTime.UtcNow.Ticks ^ (shuffleCounter * 104729) ^ GetEntityId().GetHashCode()));
+        System.Random rng = new System.Random(seed);
+
+        for (int i = pool.Count - 1; i > 0; i--)
+        {
+            int j = rng.Next(0, i + 1);
+            int tmp = pool[i];
+            pool[i] = pool[j];
+            pool[j] = tmp;
+        }
+
+        List<int> previousTarget = new List<int>(targetSequence);
+        targetSequence.Clear();
+        for (int i = 0; i < length; i++)
+        {
+            targetSequence.Add(pool[i]);
+        }
+
+        // Avoid repeating the exact same target sequence back-to-back
+        if (length > 1 && SequencesEqual(targetSequence, previousTarget))
+        {
+            int first = targetSequence[0];
+            targetSequence.RemoveAt(0);
+            targetSequence.Add(first);
+        }
+
+        LogDebug("Target order on start: " + string.Join(" <- ", GetTargetDisplayList()));
+    }
+
+    private static bool SequencesEqual(List<int> a, List<int> b)
+    {
+        if (a == null || b == null || a.Count != b.Count) return false;
+        for (int i = 0; i < a.Count; i++)
+        {
+            if (a[i] != b[i]) return false;
+        }
+        return true;
+    }
+
+    private int GetExpectedNumberAtSlot(int slotIndex)
+    {
+        if (targetSequence == null || targetSequence.Count == 0)
+        {
+            int cols = Mathf.Max(1, gridColumns);
+            int typeCount = Mathf.Max(1, seedColors.Count);
+            return (slotIndex % cols) % typeCount + 1;
+        }
+
+        int colsCount = Mathf.Max(1, gridColumns);
+        int seqIndex = (slotIndex % colsCount) % targetSequence.Count;
+        return targetSequence[seqIndex];
     }
 
     private void ShuffleOrderFreshly()
@@ -300,13 +400,9 @@ public class GridSortingMiniGame : MonoBehaviour
 
     private bool IsGridSorted()
     {
-        int cols = Mathf.Max(1, gridColumns);
-        int typeCount = Mathf.Max(1, seedColors.Count);
-
         for (int i = 0; i < currentOrder.Count; i++)
         {
-            int expected = (i % cols) % typeCount + 1;
-            if (currentOrder[i] != expected)
+            if (currentOrder[i] != GetExpectedNumberAtSlot(i))
             {
                 return false;
             }
@@ -316,14 +412,10 @@ public class GridSortingMiniGame : MonoBehaviour
 
     private int CountTilesInCorrectSpot()
     {
-        int cols = Mathf.Max(1, gridColumns);
-        int typeCount = Mathf.Max(1, seedColors.Count);
         int inPlace = 0;
-
         for (int i = 0; i < currentOrder.Count; i++)
         {
-            int expected = (i % cols) % typeCount + 1;
-            if (currentOrder[i] == expected)
+            if (currentOrder[i] == GetExpectedNumberAtSlot(i))
             {
                 inPlace++;
             }
@@ -331,23 +423,28 @@ public class GridSortingMiniGame : MonoBehaviour
         return inPlace;
     }
 
-    private string GetTargetNumberOrderDisplay()
+    private List<string> GetTargetDisplayList()
     {
         int total = Mathf.Max(1, currentOrder.Count);
         int cols = Mathf.Max(1, gridColumns);
-        int typeCount = Mathf.Max(1, seedColors.Count);
-        int displayCount = showFullGridTargetOrder ? total : Mathf.Min(cols, typeCount);
+        int displayCount = showFullGridTargetOrder
+            ? total
+            : (targetSequence != null && targetSequence.Count > 0 ? targetSequence.Count : Mathf.Min(cols, Mathf.Max(1, seedColors.Count)));
 
         List<string> numbers = new List<string>(displayCount);
         for (int i = 0; i < displayCount; i++)
         {
-            int expectedNumber = (i % cols) % typeCount + 1;
-            numbers.Add(expectedNumber.ToString());
+            numbers.Add(GetExpectedNumberAtSlot(i).ToString());
         }
 
-        // Reverse so the sequence reads right-to-left (e.g., 4 <- 3 <- 2 <- 1)
+        // Reverse so the sequence reads right-to-left
         numbers.Reverse();
-        return string.Join(" <- ", numbers);
+        return numbers;
+    }
+
+    private string GetTargetNumberOrderDisplay()
+    {
+        return string.Join(" <- ", GetTargetDisplayList());
     }
 
     private Vector2 GetGridAnchoredPosition(int index, float liftOffset = 0f)
@@ -464,6 +561,11 @@ public class GridSortingMiniGame : MonoBehaviour
 
                 heldSlotIndex = -1;
                 swapCount++;
+
+                if (randomizeTargetOrderOnPress && randomizeOnEverySwap)
+                {
+                    RandomizeTargetSequence();
+                }
 
                 if (IsGridSorted())
                 {

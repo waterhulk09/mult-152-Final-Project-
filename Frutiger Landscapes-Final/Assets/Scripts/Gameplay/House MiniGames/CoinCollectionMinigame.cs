@@ -29,6 +29,12 @@ public class CoinCollectionMiniGame : MonoBehaviour
     [SerializeField] [Min(1f)] private float pickupDistance = 50f;
     [SerializeField] private Vector2 spawnBoundsHalfSize = new Vector2(220f, 140f);
 
+    [Header("Coin Spawn & Lifetime")]
+    [SerializeField] [Min(0f)] private float minSpawnDistanceFromCollector = 90f;
+    [SerializeField] [Min(0f)] private float minSpawnDistanceFromPreviousCoin = 60f;
+    [SerializeField] private bool enableCoinLifetime = true;
+    [SerializeField] [Min(0.1f)] private float coinLifetimeSeconds = 4f;
+
     [Header("Quest Integration (Optional)")]
     [SerializeField] private string questTitle = "";
     [SerializeField] private int goalIndex = 2;
@@ -36,15 +42,18 @@ public class CoinCollectionMiniGame : MonoBehaviour
     [Header("Events")]
     public UnityEvent onMiniGameStarted;
     public UnityEvent onCoinCollected;
+    public UnityEvent onCoinExpired;
     public UnityEvent onMiniGameCompleted;
     public UnityEvent onMiniGameExited;
 
     private bool isRunning;
     private int collectedCount;
     private bool wasMovementEnabled;
+    private float coinTimer;
 
     public bool IsRunning => isRunning;
     public int CollectedCount => collectedCount;
+    public float CoinRemainingTime => coinTimer;
 
     private void OnEnable()
     {
@@ -68,6 +77,9 @@ public class CoinCollectionMiniGame : MonoBehaviour
         if (!isRunning) return;
 
         MoveCollector();
+        UpdateCoinLifetime();
+        if (!isRunning) return;
+
         CheckCoinPickup();
         UpdateCountText();
     }
@@ -86,7 +98,7 @@ public class CoinCollectionMiniGame : MonoBehaviour
             collectorImage.rectTransform.anchoredPosition = Vector2.zero;
         }
 
-        RespawnCoin();
+        RespawnCoin(ignorePreviousCoin: true);
         UpdateCountText();
         RefreshStationsAndUI();
 
@@ -159,9 +171,23 @@ public class CoinCollectionMiniGame : MonoBehaviour
         rect.anchoredPosition = pos;
     }
 
+    private void UpdateCoinLifetime()
+    {
+        if (!enableCoinLifetime || coinImage == null || !coinImage.gameObject.activeSelf) return;
+
+        coinTimer -= Time.deltaTime;
+        if (coinTimer <= 0f)
+        {
+            coinImage.gameObject.SetActive(false);
+            LogDebug("Coin expired before pickup; respawning.");
+            onCoinExpired?.Invoke();
+            RespawnCoin(ignorePreviousCoin: true);
+        }
+    }
+
     private void CheckCoinPickup()
     {
-        if (collectorImage == null || coinImage == null) return;
+        if (collectorImage == null || coinImage == null || !coinImage.gameObject.activeSelf) return;
 
         float dist = Vector2.Distance(
             collectorImage.rectTransform.anchoredPosition,
@@ -181,19 +207,55 @@ public class CoinCollectionMiniGame : MonoBehaviour
             }
             else
             {
-                RespawnCoin();
+                RespawnCoin(ignorePreviousCoin: false);
             }
         }
     }
 
-    private void RespawnCoin()
+    private void RespawnCoin(bool ignorePreviousCoin = false)
     {
         if (coinImage == null) return;
 
-        float rx = Random.Range(-spawnBoundsHalfSize.x, spawnBoundsHalfSize.x);
-        float ry = Random.Range(-spawnBoundsHalfSize.y, spawnBoundsHalfSize.y);
-        coinImage.rectTransform.anchoredPosition = new Vector2(rx, ry);
+        Vector2 collectorPos = collectorImage != null ? collectorImage.rectTransform.anchoredPosition : Vector2.zero;
+        Vector2 previousCoinPos = coinImage.rectTransform.anchoredPosition;
+
+        float effectiveMinCollectorDist = collectorImage != null
+            ? Mathf.Max(minSpawnDistanceFromCollector, pickupDistance * 1.25f)
+            : 0f;
+
+        Vector2 bestCandidate = Vector2.zero;
+        float bestScore = -1f;
+        const int maxAttempts = 30;
+
+        for (int i = 0; i < maxAttempts; i++)
+        {
+            float rx = Random.Range(-spawnBoundsHalfSize.x, spawnBoundsHalfSize.x);
+            float ry = Random.Range(-spawnBoundsHalfSize.y, spawnBoundsHalfSize.y);
+            Vector2 candidate = new Vector2(rx, ry);
+
+            float distFromCollector = collectorImage != null ? Vector2.Distance(candidate, collectorPos) : float.MaxValue;
+            float distFromPrev = !ignorePreviousCoin ? Vector2.Distance(candidate, previousCoinPos) : float.MaxValue;
+
+            bool farEnoughFromCollector = collectorImage == null || distFromCollector >= effectiveMinCollectorDist;
+            bool farEnoughFromPrev = ignorePreviousCoin || distFromPrev >= minSpawnDistanceFromPreviousCoin;
+
+            if (farEnoughFromCollector && farEnoughFromPrev)
+            {
+                bestCandidate = candidate;
+                break;
+            }
+
+            float score = distFromCollector + (ignorePreviousCoin ? 0f : distFromPrev * 0.5f);
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestCandidate = candidate;
+            }
+        }
+
+        coinImage.rectTransform.anchoredPosition = bestCandidate;
         coinImage.gameObject.SetActive(true);
+        coinTimer = Mathf.Max(0.1f, coinLifetimeSeconds);
     }
 
     private void UpdateCountText()

@@ -133,6 +133,12 @@ public class Quest : ScriptableObject
     public Info information;
     public Reward reward;
 
+    [Header("Quest Chaining & Locks")]
+    public bool startsLocked = false;
+    public Quest parentMainQuest;
+    public List<Quest> subQuests = new List<Quest>();
+    public List<Quest> questsToUnlock = new List<Quest>();
+
     [SerializeReference]
     public List<Goal> goals = new List<Goal>();
 
@@ -164,6 +170,25 @@ public class Quest : ScriptableObject
         completed = isCompleted;
     }
 
+    public void SetGoalProgress(int goalIndex, int amount, bool isCompleted = false)
+    {
+        if (goals == null || goalIndex < 0 || goalIndex >= goals.Count) return;
+        Goal targetGoal = goals[goalIndex];
+        if (targetGoal == null) return;
+
+        targetGoal.SetProgress(amount, isCompleted);
+    }
+
+    public void CompleteQuest()
+    {
+        if (completed) return;
+
+        completed = true;
+        GiveReward();
+        onQuestCompleted?.Invoke(this);
+        onQuestCompleted?.RemoveAllListeners();
+    }
+
     private void CheckGoals()
     {
         foreach (Goal goal in goals)
@@ -174,10 +199,7 @@ public class Quest : ScriptableObject
             }
         }
 
-        completed = true;
-        GiveReward();
-        onQuestCompleted?.Invoke(this);
-        onQuestCompleted?.RemoveAllListeners();
+        CompleteQuest();
     }
 
     private void GiveReward()

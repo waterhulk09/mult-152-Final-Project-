@@ -9,6 +9,7 @@ public class QuestManager : MonoBehaviour
     [Header("Quests & UI")]
     public List<Quest> activeQuests = new List<Quest>();
     public List<Quest> allQuests = new List<Quest>();
+    public List<Quest> unlockedQuests = new List<Quest>();
     public Transform questListContainer;
     public GameObject questButtonPrefab;
     public QuestWindow questWindow;
@@ -37,16 +38,28 @@ public class QuestManager : MonoBehaviour
         }
     }
 
+    public bool IsQuestUnlocked(Quest quest)
+    {
+        if (quest == null) return true;
+        return !quest.startsLocked || unlockedQuests.Contains(quest) || activeQuests.Contains(quest);
+    }
+
+    public bool IsQuestActive(Quest quest)
+    {
+        return quest != null && activeQuests != null && activeQuests.Contains(quest);
+    }
+
     public void GrantQuest(Quest quest)
     {
         if (quest == null) return;
 
-        if (!activeQuests.Contains(quest))
+        bool alreadyActive = activeQuests.Contains(quest);
+        if (!alreadyActive)
         {
             activeQuests.Add(quest);
         }
 
-        SetupQuest(quest, resetProgress: true);
+        SetupQuest(quest, resetProgress: !alreadyActive);
     }
 
     public void StartNewGame(bool clearActiveQuests = true)
@@ -54,6 +67,11 @@ public class QuestManager : MonoBehaviour
         if (clearActiveQuests && activeQuests != null)
         {
             activeQuests.Clear();
+        }
+
+        if (unlockedQuests != null)
+        {
+            unlockedQuests.Clear();
         }
 
         foreach (var pair in questButtons)
@@ -210,6 +228,65 @@ public class QuestManager : MonoBehaviour
         if (questButtons.TryGetValue(quest, out GameObject btnObj) && btnObj != null)
         {
             btnObj.SetActive(false);
+        }
+
+        // 1. Unlock and grant follow-up quests
+        if (quest.questsToUnlock != null)
+        {
+            foreach (Quest nextQuest in quest.questsToUnlock)
+            {
+                if (nextQuest == null) continue;
+
+                if (!unlockedQuests.Contains(nextQuest))
+                {
+                    unlockedQuests.Add(nextQuest);
+                }
+
+                GrantQuest(nextQuest);
+            }
+        }
+
+        // 2. If this was a sub-quest, update its parent main quest
+        if (quest.parentMainQuest != null)
+        {
+            EvaluateMainQuest(quest.parentMainQuest);
+        }
+    }
+
+    private void EvaluateMainQuest(Quest mainQuest)
+    {
+        if (mainQuest == null || mainQuest.subQuests == null || mainQuest.subQuests.Count == 0)
+            return;
+
+        int completedSubQuests = 0;
+        foreach (Quest subQuest in mainQuest.subQuests)
+        {
+            if (subQuest != null && subQuest.completed)
+            {
+                completedSubQuests++;
+            }
+        }
+
+        if (!activeQuests.Contains(mainQuest))
+        {
+            GrantQuest(mainQuest);
+        }
+
+        if (mainQuest.goals != null && mainQuest.goals.Count > 0)
+        {
+              int clamped = Mathf.Min(completedSubQuests, Mathf.Max(1, mainQuest.goals[0].requiredAmount)); 
+              
+              mainQuest.SetGoalProgress(0, clamped, false);
+        }
+
+        if (questWindow != null)
+        {
+            questWindow.RefreshUI();
+        }
+
+        if (completedSubQuests >= mainQuest.subQuests.Count)
+        {
+            mainQuest.CompleteQuest();
         }
     }
 

@@ -27,6 +27,12 @@ public class TimedMiniGame : MonoBehaviour
     [SerializeField] private string timingPromptText = "Press A";
     [SerializeField] private string progressLabelFormat = "Progress: {0:P0}";
 
+    [Header("Randomize On Each Press")]
+    [SerializeField] private bool randomizeOnKeyPress = true;
+    [SerializeField] [Range(0.05f, 0.95f)] private float randomMinCenter = 0.15f;
+    [SerializeField] [Range(0.05f, 0.95f)] private float randomMaxCenter = 0.85f;
+    [SerializeField] private bool randomizeOnMissToo = true;
+
     [Header("Timing Bar UI (Optional)")]
     [SerializeField] private RectTransform barTrack;
     [SerializeField] private RectTransform yellowMarker;
@@ -50,9 +56,10 @@ public class TimedMiniGame : MonoBehaviour
     private float markerNormalized;
     private int markerDirection = 1;
     private float fillProgress;
+
     public bool IsRunning => isRunning;
     public float RemainingTime => remainingTime;
-public float TimedDurationSeconds => timedDurationSeconds;
+    public float TimedDurationSeconds => timedDurationSeconds;
 
     private void OnEnable()
     {
@@ -168,9 +175,32 @@ public float TimedDurationSeconds => timedDurationSeconds;
                 CompleteMiniGame();
                 return;
             }
+
+            if (randomizeOnKeyPress && (hitTarget || randomizeOnMissToo))
+            {
+                RandomizeTargetZone();
+            }
         }
 
         UpdateTimingBarVisuals();
+    }
+
+    private void RandomizeTargetZone()
+    {
+        float minSafe = Mathf.Clamp(Mathf.Min(randomMinCenter, randomMaxCenter), targetHalfWidth + 0.02f, 0.98f - targetHalfWidth);
+        float maxSafe = Mathf.Clamp(Mathf.Max(randomMinCenter, randomMaxCenter), minSafe, 0.98f - targetHalfWidth);
+
+        float nextCenter = Random.Range(minSafe, maxSafe);
+
+        // Avoid picking almost the exact same spot back-to-back when the range allows it
+        if (maxSafe - minSafe > 0.1f && Mathf.Abs(nextCenter - targetCenter) < 0.1f)
+        {
+            nextCenter = nextCenter + 0.2f <= maxSafe ? nextCenter + 0.2f : nextCenter - 0.2f;
+            nextCenter = Mathf.Clamp(nextCenter, minSafe, maxSafe);
+        }
+
+        targetCenter = nextCenter;
+        PositionTargetZone();
     }
 
     private void PositionTargetZone()

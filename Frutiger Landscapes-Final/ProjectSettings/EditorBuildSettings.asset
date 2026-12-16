@@ -18,7 +18,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Home.unity
     guid: 3ce8bca302ca3b447bc198cb16cd73c9
   - enabled: 1
-    path: Assets/Scenes/Hills.unity
+    path: Assets/Scenes/End.unity
     guid: daf2f2e83d42be04b8ced81617b1b65c
   - enabled: 1
     path: Assets/Scenes/City.unity
