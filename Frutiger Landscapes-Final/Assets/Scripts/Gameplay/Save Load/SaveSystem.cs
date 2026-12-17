@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class SaveSystem : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private QuestManager questManager;
     [SerializeField] private QuestProgress questProgress;
-    [SerializeField] private Transform playerTransform;
 
     private string savePath;
 
@@ -61,6 +61,10 @@ public class SaveSystem : MonoBehaviour
             return "Save Slot: Empty\nNo save file found.";
         }
 
+        string levelName = string.IsNullOrWhiteSpace(data.currentSceneName)
+            ? SceneManager.GetActiveScene().name
+            : data.currentSceneName;
+
         int questCount = data.quests != null ? data.quests.Count : 0;
         int completedCount = 0;
         if (data.quests != null)
@@ -75,20 +79,16 @@ public class SaveSystem : MonoBehaviour
         }
 
         return $"Save File: save.json\n" +
-               $"Position: ({data.playerPosX:F1}, {data.playerPosY:F1}, {data.playerPosZ:F1})\n" +
+               $"Level: {levelName}\n" +
                $"Quests: {completedCount}/{questCount} completed";
     }
 
     public void SaveGame()
     {
-        SaveData data = new SaveData();
-
-        if (playerTransform != null)
+        SaveData data = new SaveData
         {
-            data.playerPosX = playerTransform.position.x;
-            data.playerPosY = playerTransform.position.y;
-            data.playerPosZ = playerTransform.position.z;
-        }
+            currentSceneName = SceneManager.GetActiveScene().name
+        };
 
         if (questManager != null && questManager.activeQuests != null)
         {
@@ -141,24 +141,6 @@ public class SaveSystem : MonoBehaviour
         if (data != null)
         {
             ApplyQuestProgress(data.quests);
-
-            if (playerTransform != null)
-            {
-                Vector3 loadedPosition = new Vector3(data.playerPosX, data.playerPosY, data.playerPosZ);
-
-                CharacterController controller = playerTransform.GetComponent<CharacterController>();
-                if (controller != null)
-                {
-                    controller.enabled = false;
-                }
-
-                playerTransform.position = loadedPosition;
-
-                if (controller != null)
-                {
-                    controller.enabled = true;
-                }
-            }
         }
 
         if (questProgress != null)
@@ -255,9 +237,7 @@ public class SaveSystem : MonoBehaviour
 [Serializable]
 public class SaveData
 {
-    public float playerPosX;
-    public float playerPosY;
-    public float playerPosZ;
+    public string currentSceneName = "";
     public List<QuestSaveEntry> quests = new List<QuestSaveEntry>();
 }
 

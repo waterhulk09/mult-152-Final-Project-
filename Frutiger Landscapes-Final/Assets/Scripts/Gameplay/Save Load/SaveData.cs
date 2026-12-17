@@ -1,14 +1,10 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 [Serializable]
 public class PlayerSave
 {
-
-    public float playerPosX;
-    public float playerPosY;
-    public float playerPosZ;
+    public string currentSceneName = "";
 
     public List<LastQuestSaved> quests = new List<LastQuestSaved>();
     public List<string> completedTutorialTitles = new List<string>();
