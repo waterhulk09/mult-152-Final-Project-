@@ -13,12 +13,16 @@ MonoBehaviour:
   m_Name: CQuestMain
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   information:
-    title: 'Complete the Tutorial '
+    title: 'Welcome to the city! '
     icon: {fileID: 21300000, guid: 5ebcf3e1e08d6f046961621ac3f4b74c, type: 3}
-    description: Complete the Tutorial to advance into the game.
+    description: Explore the city and stores to find quests.
   reward:
     currency: 2
     experience: 2
+  startsLocked: 0
+  parentMainQuest: {fileID: 0}
+  subQuests: []
+  questsToUnlock: []
   goals:
   - rid: 1127599938538307646
   onQuestCompleted:
@@ -30,7 +34,7 @@ MonoBehaviour:
     - rid: 1127599938538307646
       type: {class: Quest/BuildingGoal, ns: , asm: Assembly-CSharp}
       data:
-        description: Collect all coins to exit
+        description: Compete all Quests to compete the game
         requiredAmount: 4
         completed: 1
         onGoalCompleted:

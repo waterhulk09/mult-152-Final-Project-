@@ -10,15 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8ea44360d4933514e8d802b477083311, type: 3}
-  m_Name: CQuesrSide2
+  m_Name: CquestSide 4
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   information:
-    title: 'Complete the Tutorial '
+    title: Ooooo Diamonds!
     icon: {fileID: 21300000, guid: 5ebcf3e1e08d6f046961621ac3f4b74c, type: 3}
-    description: Complete the Tutorial to advance into the game.
+    description: They say if you collect this hidden Gem you get to leave the city.
   reward:
     currency: 2
     experience: 2
+  startsLocked: 0
+  parentMainQuest: {fileID: 0}
+  subQuests: []
+  questsToUnlock: []
   goals:
   - rid: 1127599938538307646
   onQuestCompleted:
@@ -30,8 +34,8 @@ MonoBehaviour:
     - rid: 1127599938538307646
       type: {class: Quest/BuildingGoal, ns: , asm: Assembly-CSharp}
       data:
-        description: Collect all coins to exit
-        requiredAmount: 4
+        description: 'Find Gem around the city   '
+        requiredAmount: 1
         completed: 1
         onGoalCompleted:
           m_PersistentCalls:
