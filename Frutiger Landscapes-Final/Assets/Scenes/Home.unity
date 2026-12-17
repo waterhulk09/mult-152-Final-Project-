@@ -344,9 +344,13 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 960370221}
     - target: {fileID: 2208640073170739207, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: onProgressChanged.m_PersistentCalls.m_Calls.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2208640073170739207, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: onProgressChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 960370219}
+      objectReference: {fileID: 0}
     - target: {fileID: 2356572232394402410, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: playerTransform
       value: 
@@ -9892,17 +9896,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5964013267709391578, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
   m_PrefabInstance: {fileID: 960370217}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &960370219 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6012582790765483016, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
-  m_PrefabInstance: {fileID: 960370217}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 696af10c0a8625b4b97a81a2b9d1d858, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuestProgressUI
 --- !u!114 &960370220 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5929947947335253855, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
@@ -26900,7 +26893,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 407749562432622468541b7b923458db, type: 2}
+  - {fileID: 2100000, guid: f15a848926663bb46a79f32c80405fda, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -54769,7 +54762,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: b7288ece797486e47a73b54b06552600, type: 2}
-  - {fileID: 6697893991335410723, guid: bfb92eb015606364f87676cfc0ba7bd6, type: 3}
+  - {fileID: 2100000, guid: b7288ece797486e47a73b54b06552600, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -61550,7 +61543,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 407749562432622468541b7b923458db, type: 2}
+  - {fileID: 2100000, guid: f15a848926663bb46a79f32c80405fda, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -70994,7 +70987,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 407749562432622468541b7b923458db, type: 2}
+  - {fileID: 2100000, guid: d1a9ffcd4a2652540b3de51a7e7a0a77, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -81520,7 +81513,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: -4097642789967985939, guid: bfb92eb015606364f87676cfc0ba7bd6, type: 3}
-  - {fileID: 2100000, guid: 407749562432622468541b7b923458db, type: 2}
+  - {fileID: 2100000, guid: f15a848926663bb46a79f32c80405fda, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -83961,7 +83954,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 407749562432622468541b7b923458db, type: 2}
+  - {fileID: 2100000, guid: f15a848926663bb46a79f32c80405fda, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -101134,7 +101127,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 4336911356359203366, guid: bfb92eb015606364f87676cfc0ba7bd6, type: 3}
-  - {fileID: 2100000, guid: 407749562432622468541b7b923458db, type: 2}
+  - {fileID: 2100000, guid: d1a9ffcd4a2652540b3de51a7e7a0a77, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -102739,6 +102732,14 @@ PrefabInstance:
       propertyPath: coinCollectionMiniGame
       value: 
       objectReference: {fileID: 42741802}
+    - target: {fileID: 3229580322860877587, guid: 4aae9ecb59a19b4438e6c2426091e386, type: 3}
+      propertyPath: singleUseOnceCompleted
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3229580322860877587, guid: 4aae9ecb59a19b4438e6c2426091e386, type: 3}
+      propertyPath: autoStartAssignedMiniGameOnInteract
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6240070196936223667, guid: 4aae9ecb59a19b4438e6c2426091e386, type: 3}
       propertyPath: m_Name
       value: PC bound
@@ -104262,7 +104263,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: -3619393006458840520, guid: bfb92eb015606364f87676cfc0ba7bd6, type: 3}
-  - {fileID: 2100000, guid: 407749562432622468541b7b923458db, type: 2}
+  - {fileID: 2100000, guid: f15a848926663bb46a79f32c80405fda, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -118127,7 +118128,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: -4627554835996888528, guid: bfb92eb015606364f87676cfc0ba7bd6, type: 3}
-  - {fileID: 2100000, guid: 407749562432622468541b7b923458db, type: 2}
+  - {fileID: 2100000, guid: f15a848926663bb46a79f32c80405fda, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -121566,7 +121567,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 1432242191378078744, guid: bfb92eb015606364f87676cfc0ba7bd6, type: 3}
-  - {fileID: 2100000, guid: 407749562432622468541b7b923458db, type: 2}
+  - {fileID: 2100000, guid: f15a848926663bb46a79f32c80405fda, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -126227,7 +126228,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 22efc70dae822c24bb332447a98cda1e, type: 2}
-  - {fileID: 6697893991335410723, guid: bfb92eb015606364f87676cfc0ba7bd6, type: 3}
+  - {fileID: 2100000, guid: b7288ece797486e47a73b54b06552600, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -168047,6 +168048,10 @@ PrefabInstance:
       propertyPath: coinCollectionMiniGame
       value: 
       objectReference: {fileID: 42741802}
+    - target: {fileID: 9041527511245631487, guid: 4a4137193cc91ce4eabcb9e850dd77da, type: 3}
+      propertyPath: autoStartAssignedMiniGameOnInteract
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 9041527511245631487, guid: 4a4137193cc91ce4eabcb9e850dd77da, type: 3}
       propertyPath: onMiniGameStarted.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 

@@ -11,6 +11,10 @@ public class MainMenuSaveController : MonoBehaviour
 
     [Header("Scene Transition")]
     [SerializeField] private string gameplaySceneName = "StoreLevel";
+    [SerializeField] private bool overwriteSaveOnNewGame = false;
+    [SerializeField] private bool bypassLoadingScreen = false;
+
+    private bool isTransitioning;
 
     private void Awake()
     {
@@ -27,6 +31,7 @@ public class MainMenuSaveController : MonoBehaviour
 
     private void OnEnable()
     {
+        isTransitioning = false;
         RefreshContinueButton();
     }
 
@@ -38,10 +43,9 @@ public class MainMenuSaveController : MonoBehaviour
         }
     }
 
-    // Hook this up to your Play button's OnClick() event
     public void OnClickPlayButton()
     {
-        if (string.IsNullOrEmpty(gameplaySceneName)) return;
+        if (isTransitioning || string.IsNullOrWhiteSpace(gameplaySceneName)) return;
 
         if (saveSystem != null && !saveSystem.HasSaveFile())
         {
@@ -55,50 +59,53 @@ public class MainMenuSaveController : MonoBehaviour
             RefreshContinueButton();
         }
 
-        Time.timeScale = 1f;
-
-        if (LevelLoadingScreen.Instance != null)
-        {
-            LevelLoadingScreen.Instance.LoadLevel(gameplaySceneName);
-        }
-        else
-        {
-            SceneManager.LoadScene(gameplaySceneName);
-        }
+        LoadGameplayScene();
     }
 
     public void OnClickContinueOrLoad()
     {
-        if (saveSystem == null || !saveSystem.HasSaveFile() || string.IsNullOrEmpty(gameplaySceneName))
+        if (isTransitioning) return;
+
+        if (saveSystem == null || !saveSystem.HasSaveFile() || string.IsNullOrWhiteSpace(gameplaySceneName))
         {
             RefreshContinueButton();
             return;
         }
 
-        Time.timeScale = 1f;
-
-        if (LevelLoadingScreen.Instance != null)
-        {
-            LevelLoadingScreen.Instance.LoadLevel(gameplaySceneName);
-        }
-        else
-        {
-            SceneManager.LoadScene(gameplaySceneName);
-        }
+        LoadGameplayScene();
     }
 
     public void OnClickStartNewGame()
     {
-        if (string.IsNullOrEmpty(gameplaySceneName)) return;
+        if (isTransitioning || string.IsNullOrWhiteSpace(gameplaySceneName)) return;
 
-        if (saveSystem != null && !saveSystem.HasSaveFile())
+        if (saveSystem != null && (overwriteSaveOnNewGame || !saveSystem.HasSaveFile()))
         {
             saveSystem.SaveGame();
+
+            if (saveFileMenuUI != null)
+            {
+                saveFileMenuUI.RefreshUI();
+            }
+
+            RefreshContinueButton();
         }
 
+        LoadGameplayScene();
+    }
+
+    private void LoadGameplayScene()
+    {
+        if (!Application.CanStreamedLevelBeLoaded(gameplaySceneName))
+        {
+            Debug.LogError($"[MainMenuSaveController] Scene '{gameplaySceneName}' cannot be loaded. Check Build Settings and scene name.", this);
+            return;
+        }
+
+        isTransitioning = true;
         Time.timeScale = 1f;
 
-        if (LevelLoadingScreen.Instance != null)
+        if (!bypassLoadingScreen && LevelLoadingScreen.Instance != null)
         {
             LevelLoadingScreen.Instance.LoadLevel(gameplaySceneName);
         }
