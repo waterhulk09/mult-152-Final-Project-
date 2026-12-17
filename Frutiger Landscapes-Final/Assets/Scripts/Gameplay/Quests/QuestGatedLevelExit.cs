@@ -117,7 +117,25 @@ public class QuestGatedLevelExit : MonoBehaviour
     private bool CanExitLevel(out string blockReason)
     {
         blockReason = lockedMessage;
-        QuestProgress progress = QuestProgress.Instance ?? FindAnyObjectByType<QuestProgress>();
+        QuestProgress progress = QuestProgress.Instance != null
+            ? QuestProgress.Instance
+            : FindAnyObjectByType<QuestProgress>();
+
+        int activeCount = (questManager != null && questManager.activeQuests != null)
+            ? questManager.activeQuests.Count
+            : -1;
+
+        Debug.Log($"[Gate] qm={(questManager != null)} | activeCount={activeCount} | req='{requiredQuestTitle}'");
+
+        if (questManager != null && questManager.activeQuests != null)
+        {
+            foreach (Quest q in questManager.activeQuests)
+            {
+                string qTitle = q != null ? q.information.title : "<null>";
+                bool qCompleted = q != null && q.completed;
+                Debug.Log($"[Gate] quest={(q != null ? q.name : "null")} | title='{qTitle}' | completed={qCompleted}");
+            }
+        }
 
         if (!string.IsNullOrEmpty(requiredQuestTitle))
         {
@@ -127,9 +145,18 @@ public class QuestGatedLevelExit : MonoBehaviour
                 return false;
             }
 
+            string targetTitle = requiredQuestTitle.Trim();
+
             foreach (Quest quest in questManager.activeQuests)
             {
-                if (quest == null || quest.information.title != requiredQuestTitle)
+                if (quest == null)
+                    continue;
+
+                string actualTitle = quest.information.title;
+                if (string.IsNullOrWhiteSpace(actualTitle))
+                    continue;
+
+                if (!string.Equals(actualTitle.Trim(), targetTitle, System.StringComparison.OrdinalIgnoreCase))
                     continue;
 
                 // Quest has been accepted/grabbed; now check completion

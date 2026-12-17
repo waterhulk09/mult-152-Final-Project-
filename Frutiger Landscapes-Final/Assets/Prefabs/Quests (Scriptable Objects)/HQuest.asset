@@ -19,6 +19,10 @@ MonoBehaviour:
   reward:
     currency: 2
     experience: 2
+  startsLocked: 0
+  parentMainQuest: {fileID: 0}
+  subQuests: []
+  questsToUnlock: []
   goals:
   - rid: 1127599938538307646
   onQuestCompleted:
