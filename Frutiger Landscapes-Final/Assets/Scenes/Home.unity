@@ -247,6 +247,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &16084334 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1573239636598497624, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
+  m_PrefabInstance: {fileID: 960370217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &16084340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 16084334}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0165b52e8dceaf409301f22da91c3c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TabButtonToggle
+  targetButtonObject: {fileID: 960370222}
+  startHidden: 1
 --- !u!1001 &42741796
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9784,7 +9803,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 355040246363364219, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3622465249851697109, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
       propertyPath: questManager
@@ -9884,12 +9903,15 @@ PrefabInstance:
       objectReference: {fileID: 42741801}
     - target: {fileID: 6307708809984990976, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1573239636598497624, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 16084340}
   m_SourcePrefab: {fileID: 100100000, guid: 6976f23155f54c1468433314ece6cdc8, type: 3}
 --- !u!224 &960370218 stripped
 RectTransform:
@@ -20845,7 +20867,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 391708822960935767, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5.76
+      value: -2.08
       objectReference: {fileID: 0}
     - target: {fileID: 391708822960935767, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
       propertyPath: m_LocalPosition.y
@@ -20853,7 +20875,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 391708822960935767, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -3.014
+      value: -3.95
       objectReference: {fileID: 0}
     - target: {fileID: 391708822960935767, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
       propertyPath: m_LocalRotation.w
@@ -168050,7 +168072,7 @@ PrefabInstance:
       objectReference: {fileID: 42741802}
     - target: {fileID: 9041527511245631487, guid: 4a4137193cc91ce4eabcb9e850dd77da, type: 3}
       propertyPath: autoStartAssignedMiniGameOnInteract
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9041527511245631487, guid: 4a4137193cc91ce4eabcb9e850dd77da, type: 3}
       propertyPath: onMiniGameStarted.m_PersistentCalls.m_Calls.Array.data[0].m_Target

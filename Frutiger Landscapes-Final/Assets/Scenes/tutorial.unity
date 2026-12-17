@@ -2226,8 +2226,9 @@ GameObject:
   - component: {fileID: 256866473}
   - component: {fileID: 256866472}
   - component: {fileID: 256866471}
+  - component: {fileID: 256866475}
   m_Layer: 0
-  m_Name: Quest Giver (3)
+  m_Name: Timed Game
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2326,6 +2327,42 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -32.415, z: 0}
+--- !u!114 &256866475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256866469}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: facd2aba854acf84ebf21190bfb9b9fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HouseInteractStation
+  assignedMiniGame: 1
+  timedMiniGame: {fileID: 7959174060218755276}
+  gridSortingMiniGame: {fileID: 7959174060218755275}
+  coinCollectionMiniGame: {fileID: 7959174060218755274}
+  startUnlocked: 1
+  singleUseOnceCompleted: 0
+  autoStartAssignedMiniGameOnInteract: 0
+  playerTag: Player
+  interactKey: 19
+  enableDebugLogs: 1
+  activePromptIndicator: {fileID: 0}
+  lockedIndicator: {fileID: 0}
+  onStationUnlocked:
+    m_PersistentCalls:
+      m_Calls: []
+  onStationLocked:
+    m_PersistentCalls:
+      m_Calls: []
+  onMiniGameStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  onLockedInteractAttempted:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &259914172 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2585232387712065916, guid: ff1ba5ab9dd1d8c488319367a68d07b1, type: 3}
@@ -6878,8 +6915,10 @@ GameObject:
   - component: {fileID: 506865466}
   - component: {fileID: 506865465}
   - component: {fileID: 506865464}
+  - component: {fileID: 506865469}
+  - component: {fileID: 506865468}
   m_Layer: 0
-  m_Name: Quest Giver (1)
+  m_Name: Sorting Game
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6978,6 +7017,102 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -32.415, z: 0}
+--- !u!114 &506865468
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 506865462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 640c16135d1ed1a46a93a9a712545ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GridSortingMiniGame
+  autoStartOnEnable: 0
+  exitOnWin: 1
+  miniGameRoot: {fileID: 0}
+  enableDebugLogs: 1
+  failOnWrongSort: 0
+  seedColumnItems: []
+  hideSeedItemsWhenGridSpawns: 1
+  randomizeEachTileColor: 1
+  randomMinSaturation: 0.45
+  randomMinValue: 0.75
+  randomizeTargetOrderOnStart: 1
+  randomizeTargetOrderOnPress: 0
+  randomizeOnEverySwap: 0
+  slotCount: 16
+  gridColumns: 4
+  gridSpacing: {x: 95, y: 95}
+  selectedLiftOffset: 14
+  upSlotKey: 273
+  downSlotKey: 274
+  prevSlotKey: 276
+  nextSlotKey: 275
+  placeItemKey: 32
+  sortingPromptFormat: 'Grid {0} Slots | Swaps: {1} (Arrows + Space)'
+  gridContainer: {fileID: 0}
+  tileTemplate: {fileID: 0}
+  statusLabel: {fileID: 0}
+  targetOrderLabel: {fileID: 0}
+  targetOrderFormat: 'Target (Right to Left): {0}'
+  showFullGridTargetOrder: 0
+  slotHighlights: []
+  fallbackColors:
+  - {r: 0.85, g: 0.25, b: 0.25, a: 1}
+  - {r: 0.25, g: 0.65, b: 0.35, a: 1}
+  - {r: 0.25, g: 0.45, b: 0.85, a: 1}
+  - {r: 0.9, g: 0.72, b: 0.2, a: 1}
+  selectedSlotColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  unselectedSlotColor: {r: 1, g: 1, b: 1, a: 1}
+  questTitle: 
+  goalIndex: 1
+  onMiniGameStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  onMiniGameCompleted:
+    m_PersistentCalls:
+      m_Calls: []
+  onMiniGameExited:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &506865469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 506865462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: facd2aba854acf84ebf21190bfb9b9fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HouseInteractStation
+  assignedMiniGame: 2
+  timedMiniGame: {fileID: 7959174060218755276}
+  gridSortingMiniGame: {fileID: 7959174060218755275}
+  coinCollectionMiniGame: {fileID: 7959174060218755274}
+  startUnlocked: 1
+  singleUseOnceCompleted: 0
+  autoStartAssignedMiniGameOnInteract: 0
+  playerTag: Player
+  interactKey: 19
+  enableDebugLogs: 1
+  activePromptIndicator: {fileID: 0}
+  lockedIndicator: {fileID: 0}
+  onStationUnlocked:
+    m_PersistentCalls:
+      m_Calls: []
+  onStationLocked:
+    m_PersistentCalls:
+      m_Calls: []
+  onMiniGameStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  onLockedInteractAttempted:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!43 &524048830
 Mesh:
   m_ObjectHideFlags: 0
@@ -15085,7 +15220,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 391708822960935767, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.35
+      value: 0.11
       objectReference: {fileID: 0}
     - target: {fileID: 391708822960935767, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
       propertyPath: m_LocalPosition.z
@@ -15128,6 +15263,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
+--- !u!4 &1789980329 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 391708822960935767, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
+  m_PrefabInstance: {fileID: 1789980328}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1808820576 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1675638566569704851, guid: ff1ba5ab9dd1d8c488319367a68d07b1, type: 3}
@@ -16009,8 +16149,9 @@ GameObject:
   - component: {fileID: 1989858357}
   - component: {fileID: 1989858356}
   - component: {fileID: 1989858355}
+  - component: {fileID: 1989858359}
   m_Layer: 0
-  m_Name: Quest Giver (2)
+  m_Name: Coin Game
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16109,6 +16250,42 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -32.415, z: 0}
+--- !u!114 &1989858359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1989858353}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: facd2aba854acf84ebf21190bfb9b9fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HouseInteractStation
+  assignedMiniGame: 3
+  timedMiniGame: {fileID: 7959174060218755276}
+  gridSortingMiniGame: {fileID: 7959174060218755275}
+  coinCollectionMiniGame: {fileID: 7959174060218755274}
+  startUnlocked: 1
+  singleUseOnceCompleted: 0
+  autoStartAssignedMiniGameOnInteract: 0
+  playerTag: Player
+  interactKey: 19
+  enableDebugLogs: 1
+  activePromptIndicator: {fileID: 0}
+  lockedIndicator: {fileID: 0}
+  onStationUnlocked:
+    m_PersistentCalls:
+      m_Calls: []
+  onStationLocked:
+    m_PersistentCalls:
+      m_Calls: []
+  onMiniGameStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  onLockedInteractAttempted:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!43 &2001797337
 Mesh:
   m_ObjectHideFlags: 0
@@ -18229,7 +18406,7 @@ PrefabInstance:
     - target: {fileID: 2356572232394402410, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: playerTransform
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 1789980329}
     - target: {fileID: 2371553219154351650, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.49773
@@ -18299,6 +18476,39 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+--- !u!114 &7959174060218755274 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+  m_PrefabInstance: {fileID: 7959174060218755273}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9c77d6883d3bab49a2070de724f1cdc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CoinCollectionMiniGame
+--- !u!114 &7959174060218755275 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+  m_PrefabInstance: {fileID: 7959174060218755273}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 640c16135d1ed1a46a93a9a712545ac4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GridSortingMiniGame
+--- !u!114 &7959174060218755276 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+  m_PrefabInstance: {fileID: 7959174060218755273}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e05f5b0407d74434da14b408266f1f31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HouseMiniGameSequenceController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
