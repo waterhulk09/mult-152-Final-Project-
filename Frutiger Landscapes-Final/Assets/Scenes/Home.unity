@@ -525,7 +525,7 @@ PrefabInstance:
       objectReference: {fileID: 15673753}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: targetOrderFormat
-      value: 'Target: (Right to Left) {0}'
+      value: 'Target: (Right to Left) (Placement order left to right)  {0}'
       objectReference: {fileID: 0}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: randomMinSaturation
@@ -542,6 +542,10 @@ PrefabInstance:
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: selectedSlotColor.r
       value: 0.38679248
+      objectReference: {fileID: 0}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: sortingPromptFormat
+      value: 'Grid {0} Slots | Swaps: {1} (Controls Arrows + C)'
       objectReference: {fileID: 0}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: randomizeEachTileColor
@@ -13691,7 +13695,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4303132172457815594, guid: f2946cfb9c889c34b954911c3ee76355, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -2.0162401
+      value: -1.88
       objectReference: {fileID: 0}
     - target: {fileID: 4303132172457815594, guid: f2946cfb9c889c34b954911c3ee76355, type: 3}
       propertyPath: m_LocalRotation.w
