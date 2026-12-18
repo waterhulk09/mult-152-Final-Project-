@@ -1415,7 +1415,7 @@ PrefabInstance:
       objectReference: {fileID: 6869385099207711132}
     - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: coinsToCollect
-      value: 13
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: collectionArea
@@ -1592,6 +1592,10 @@ PrefabInstance:
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: goalIndex
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: slotCount
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: questTitle
@@ -1810,8 +1814,20 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8483181434071409113}
     - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: fillPerHit
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: questTitle
       value: Starting Out
+      objectReference: {fileID: 0}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: markerSpeed
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: missPenalty
+      value: 0.013
       objectReference: {fileID: 0}
     - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: promptLabel
@@ -1837,6 +1853,10 @@ PrefabInstance:
       propertyPath: greenFillImage
       value: 
       objectReference: {fileID: 8090749810347628352}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: timedDurationSeconds
+      value: 180
+      objectReference: {fileID: 0}
     - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: onMiniGameCompleted.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
       value: 1
@@ -2014,7 +2034,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6240070196936223667, guid: 4aae9ecb59a19b4438e6c2426091e386, type: 3}
       propertyPath: m_Name
-      value: PC bound
+      value: Coin collection bound
       objectReference: {fileID: 0}
     - target: {fileID: 8965559922072207914, guid: 4aae9ecb59a19b4438e6c2426091e386, type: 3}
       propertyPath: m_LocalScale.x
@@ -2335,7 +2355,7 @@ PrefabInstance:
       objectReference: {fileID: 4044205917783503189}
     - target: {fileID: 7175185720316181595, guid: 91eb83fb4d505c8459e1e5b169ade777, type: 3}
       propertyPath: m_Name
-      value: Stove Bound
+      value: Timed Game bound
       objectReference: {fileID: 0}
     - target: {fileID: 7919754140590255268, guid: 91eb83fb4d505c8459e1e5b169ade777, type: 3}
       propertyPath: m_LocalScale.x
@@ -2737,7 +2757,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1101925850288066864, guid: 4a4137193cc91ce4eabcb9e850dd77da, type: 3}
       propertyPath: m_Name
-      value: ShelfBound
+      value: Sorting bound
       objectReference: {fileID: 0}
     - target: {fileID: 4833797678160681483, guid: 4a4137193cc91ce4eabcb9e850dd77da, type: 3}
       propertyPath: m_LocalScale.x
