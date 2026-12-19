@@ -1,0 +1,3 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:Image source="project://database/Assets/UI%20images/Exit%20Button.svg?fileID=7388822144124034973&amp;guid=c811c78eca004a74f9652997345fa4a2&amp;type=3#Exit Button" name="ExitButton" picking-mode="Position" scale-mode="ScaleToFit"/>
+</ui:UXML>
