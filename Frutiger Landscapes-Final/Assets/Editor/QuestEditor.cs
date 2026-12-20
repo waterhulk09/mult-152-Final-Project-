@@ -10,6 +10,10 @@ public class QuestEditor : Editor
 {
     private SerializedProperty infoProp;
     private SerializedProperty rewardProp;
+    private SerializedProperty startsLockedProp;
+    private SerializedProperty parentMainQuestProp;
+    private SerializedProperty subQuestsProp;
+    private SerializedProperty questsToUnlockProp;
     private SerializedProperty goalsProp;
     private SerializedProperty onCompletedProp;
 
@@ -21,6 +25,10 @@ public class QuestEditor : Editor
     {
         infoProp = serializedObject.FindProperty(nameof(Quest.information));
         rewardProp = serializedObject.FindProperty(nameof(Quest.reward));
+        startsLockedProp = serializedObject.FindProperty(nameof(Quest.startsLocked));
+        parentMainQuestProp = serializedObject.FindProperty(nameof(Quest.parentMainQuest));
+        subQuestsProp = serializedObject.FindProperty(nameof(Quest.subQuests));
+        questsToUnlockProp = serializedObject.FindProperty(nameof(Quest.questsToUnlock));
         goalsProp = serializedObject.FindProperty(nameof(Quest.goals));
         onCompletedProp = serializedObject.FindProperty(nameof(Quest.onQuestCompleted));
 
@@ -37,6 +45,13 @@ public class QuestEditor : Editor
 
         EditorGUILayout.PropertyField(infoProp, true);
         EditorGUILayout.PropertyField(rewardProp, true);
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Quest Chaining & Locks", EditorStyles.boldLabel);
+        if (startsLockedProp != null) EditorGUILayout.PropertyField(startsLockedProp, true);
+        if (parentMainQuestProp != null) EditorGUILayout.PropertyField(parentMainQuestProp, true);
+        if (subQuestsProp != null) EditorGUILayout.PropertyField(subQuestsProp, true);
+        if (questsToUnlockProp != null) EditorGUILayout.PropertyField(questsToUnlockProp, true);
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("Goals", EditorStyles.boldLabel);

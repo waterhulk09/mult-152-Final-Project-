@@ -74,7 +74,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 33
+  m_PixelsPerUnitMultiplier: 19
 --- !u!1 &355040246363364219
 GameObject:
   m_ObjectHideFlags: 0
@@ -136,7 +136,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 25
+  m_AdditionalShaderChannelsFlag: 27
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -153,10 +153,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
@@ -295,7 +295,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -652, y: 257}
+  m_AnchoredPosition: {x: -872, y: 341}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2565588598758742431
@@ -669,7 +669,7 @@ RectTransform:
   m_GameObject: {fileID: 2555982144872261113}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.48, y: 0.48, z: 1}
+  m_LocalScale: {x: 0.4460592, y: 0.4460592, z: 0.92929}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4638506701421430167}
@@ -681,7 +681,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -164.59998, y: -8.700012}
+  m_AnchoredPosition: {x: 7, y: -0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8664217309212900527
@@ -743,10 +743,14 @@ MonoBehaviour:
   closeButton: {fileID: 3709985491877055225}
   showProgressCounts: 1
   bulletPrefix: "\u2022 "
-  enableToggleHotkey: 0
-  toggleKey: 24
+  enableToggleAction: 1
+  toggleAction: {fileID: 0}
   autoHideOnInitialGrant: 0
   displayDuration: 5
+  audioSource: {fileID: 0}
+  sfxVolume: 1
+  openSound: {fileID: 0}
+  closeSound: {fileID: 0}
 --- !u!1 &2783684729495381184
 GameObject:
   m_ObjectHideFlags: 0
@@ -919,7 +923,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 424.5, y: 222}
+  m_AnchoredPosition: {x: 642, y: 275}
   m_SizeDelta: {x: 899.4, y: 256.8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1897634421543724379
@@ -1004,17 +1008,17 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2555982144872261113}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: SceneLoader, Assembly-CSharp
+        m_MethodName: LoadSceneByName
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 1
+          m_StringArgument: Main Menu
+          m_BoolArgument: 0
         m_CallState: 2
 --- !u!1 &3927415936041289657
 GameObject:
@@ -1090,7 +1094,7 @@ MonoBehaviour:
   m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
-  m_UseSpriteMesh: 0
+  m_UseSpriteMesh: 1
   m_PixelsPerUnitMultiplier: 1
 --- !u!114 &3967627735209754553
 MonoBehaviour:
@@ -1356,7 +1360,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 477.6, y: 104}
+  m_AnchoredPosition: {x: 568, y: 131}
   m_SizeDelta: {x: 638.3, y: 199.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3176172279920024314
@@ -1395,7 +1399,7 @@ MonoBehaviour:
   m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
-  m_UseSpriteMesh: 0
+  m_UseSpriteMesh: 1
   m_PixelsPerUnitMultiplier: 1
 --- !u!114 &5752909703395026799
 MonoBehaviour:
@@ -1980,7 +1984,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 4
+  m_PixelsPerUnitMultiplier: 3
 --- !u!1 &6941364652929088789
 GameObject:
   m_ObjectHideFlags: 0
@@ -2145,7 +2149,7 @@ RectTransform:
   m_GameObject: {fileID: 7313094718758091371}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.57573, y: 0.57573, z: 0.57573}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3319019994994000516}
@@ -2154,7 +2158,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -474.8, y: 187.8}
+  m_AnchoredPosition: {x: -766, y: 245}
   m_SizeDelta: {x: 447.3, y: 130.8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1333597595508231403

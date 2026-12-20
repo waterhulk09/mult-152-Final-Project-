@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8ea44360d4933514e8d802b477083311, type: 3}
-  m_Name: CquestSide2
+  m_Name: CquestSide 2
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   information:
     title: 'its time to Sweep Sweep! '
@@ -20,7 +20,7 @@ MonoBehaviour:
     currency: 2
     experience: 2
   startsLocked: 0
-  parentMainQuest: {fileID: 0}
+  parentMainQuest: {fileID: 11400000, guid: 9f12895f84650df47b74f2e4162e6318, type: 2}
   subQuests: []
   questsToUnlock: []
   goals:
@@ -36,7 +36,7 @@ MonoBehaviour:
       data:
         description: 'Compete the Coin collection game (reskined to be a cleaning the floor game) '
         requiredAmount: 1
-        completed: 1
+        completed: 0
         onGoalCompleted:
           m_PersistentCalls:
             m_Calls: []

@@ -43,7 +43,7 @@ public class Quest : ScriptableObject
 
         public virtual void Initialize()
         {
-            ResetProgress();
+            onGoalCompleted ??= new UnityEvent();
         }
 
         public void ResetProgress()
@@ -89,8 +89,9 @@ public class Quest : ScriptableObject
         public void Complete()
         {
             completed = true;
-            onGoalCompleted?.Invoke();
-            onGoalCompleted?.RemoveAllListeners();
+            onGoalCompleted ??= new UnityEvent();
+            onGoalCompleted.Invoke();
+            onGoalCompleted.RemoveAllListeners();
         }
 
         public void Skip()
@@ -147,7 +148,17 @@ public class Quest : ScriptableObject
 
     public void Initialize()
     {
-        ResetQuest();
+        onQuestCompleted ??= new QuestCompletedEvent();
+
+        if (goals == null) return;
+
+        foreach (Goal goal in goals)
+        {
+            if (goal == null) continue;
+            goal.Initialize();
+            goal.onGoalCompleted.RemoveListener(CheckGoals);
+            goal.onGoalCompleted.AddListener(CheckGoals);
+        }
     }
 
     public void ResetQuest()
@@ -177,6 +188,10 @@ public class Quest : ScriptableObject
         if (targetGoal == null) return;
 
         targetGoal.SetProgress(amount, isCompleted);
+        if (targetGoal.completed)
+        {
+            CheckGoals();
+        }
     }
 
     public void CompleteQuest()
@@ -185,12 +200,30 @@ public class Quest : ScriptableObject
 
         completed = true;
         GiveReward();
-        onQuestCompleted?.Invoke(this);
-        onQuestCompleted?.RemoveAllListeners();
+        onQuestCompleted ??= new QuestCompletedEvent();
+        onQuestCompleted.Invoke(this);
+        onQuestCompleted.RemoveAllListeners();
+    }
+
+    public bool AreAllGoalsCompleted()
+    {
+        if (goals == null || goals.Count == 0) return false;
+
+        foreach (Goal goal in goals)
+        {
+            if (goal != null && !goal.completed)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void CheckGoals()
     {
+        if (goals == null) return;
+
         foreach (Goal goal in goals)
         {
             if (goal != null && !goal.completed)

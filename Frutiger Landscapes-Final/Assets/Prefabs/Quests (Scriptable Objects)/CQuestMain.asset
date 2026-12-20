@@ -14,14 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   information:
     title: 'Welcome to the city! '
-    icon: {fileID: 21300000, guid: 5ebcf3e1e08d6f046961621ac3f4b74c, type: 3}
-    description: Explore the city and stores to find quests.
+    icon: {fileID: 21300000, guid: 399f539e299f3054fb86c821cd40d88f, type: 3}
+    description: 'Explore the city and stores to find quests and go into the tunnel to see whats next. '
   reward:
     currency: 2
     experience: 2
   startsLocked: 0
   parentMainQuest: {fileID: 0}
-  subQuests: []
+  subQuests:
+  - {fileID: 11400000, guid: 2cadc5c80204bc440b5baa4cf47df3df, type: 2}
+  - {fileID: 11400000, guid: 6ea307dbfb61eba48bc42cd893e0df81, type: 2}
+  - {fileID: 11400000, guid: 3c8764cabdb74e241bdea2ba91ffc0b1, type: 2}
   questsToUnlock: []
   goals:
   - rid: 1127599938538307646
@@ -34,9 +37,9 @@ MonoBehaviour:
     - rid: 1127599938538307646
       type: {class: Quest/BuildingGoal, ns: , asm: Assembly-CSharp}
       data:
-        description: Compete all Quests to compete the game
-        requiredAmount: 4
-        completed: 1
+        description: Complete all Quests to complete the game
+        requiredAmount: 3
+        completed: 0
         onGoalCompleted:
           m_PersistentCalls:
             m_Calls: []

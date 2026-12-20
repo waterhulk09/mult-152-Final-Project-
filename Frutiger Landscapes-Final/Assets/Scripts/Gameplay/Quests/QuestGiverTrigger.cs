@@ -14,6 +14,8 @@ public class QuestGiverTrigger : MonoBehaviour
 
     [Header("Activation Modes")]
     [SerializeField] private bool grantOnKeyPress = true;
+    [Tooltip("Assign Gameplay/Interact here. Falls back to interactKey if left null.")]
+    [SerializeField] private InputActionReference interactAction;
     [SerializeField] private Key interactKey = Key.E;
     [SerializeField] private bool grantOnTouch = false;
     [SerializeField] private bool grantOnClick = true;
@@ -22,6 +24,13 @@ public class QuestGiverTrigger : MonoBehaviour
     [SerializeField] private float maxClickDistance = 100f;
     [SerializeField] private LayerMask clickLayerMask = ~0;
     [SerializeField] private bool includeChildCollidersOnClick = true;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] [Range(0f, 1f)] private float sfxVolume = 1f;
+    [SerializeField] private AudioClip grantSound;
+    [SerializeField] private AudioClip tutorialBlockedSound;
+    [SerializeField] private AudioClip reopenSound;
 
     [Header("Tutorial & Save Lock")]
     [SerializeField] private bool isTutorialQuest = false;
@@ -42,13 +51,29 @@ public class QuestGiverTrigger : MonoBehaviour
     private void Awake()
     {
         ResolveReferences();
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
         cachedCamera = Camera.main;
         UpdatePromptVisual();
     }
 
     private void OnEnable()
     {
+        if (interactAction != null)
+        {
+            interactAction.action.Enable();
+        }
         UpdatePromptVisual();
+    }
+
+    private void OnDisable()
+    {
+        if (interactAction != null)
+        {
+            interactAction.action.Disable();
+        }
     }
 
     private void Update()
@@ -57,12 +82,22 @@ public class QuestGiverTrigger : MonoBehaviour
         HandleClickInput();
     }
 
+    private bool WasInteractPressedThisFrame()
+    {
+        if (interactAction != null && interactAction.action.WasPressedThisFrame())
+        {
+            return true;
+        }
+
+        Keyboard kb = Keyboard.current;
+        return kb != null && kb[interactKey].wasPressedThisFrame;
+    }
+
     private void HandleKeyPressInput()
     {
         if (!grantOnKeyPress || !playerInRange || hasGranted) return;
-        if (Keyboard.current == null) return;
 
-        if (Keyboard.current[interactKey].wasPressedThisFrame)
+        if (WasInteractPressedThisFrame())
         {
             TryGrantQuest();
         }
@@ -141,6 +176,7 @@ public class QuestGiverTrigger : MonoBehaviour
         ResolveReferences();
         if (questContentsPopup != null)
         {
+            PlaySound(reopenSound);
             questContentsPopup.ShowQuestContents(questToGive);
         }
     }
@@ -163,6 +199,7 @@ public class QuestGiverTrigger : MonoBehaviour
         {
             hasGranted = true;
             UpdatePromptVisual();
+            PlaySound(tutorialBlockedSound);
             onTutorialBlocked?.Invoke();
             return false;
         }
@@ -188,6 +225,7 @@ public class QuestGiverTrigger : MonoBehaviour
         UpdatePromptVisual();
         NotifyProgressAndUI();
         OpenQuestDetailsPopup();
+        PlaySound(grantSound);
         onQuestGranted?.Invoke();
 
         if (disableAfterGrant)
@@ -207,6 +245,20 @@ public class QuestGiverTrigger : MonoBehaviour
             gameObject.SetActive(true);
         }
         UpdatePromptVisual();
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (clip == null) return;
+
+        if (audioSource != null)
+        {
+            audioSource.PlayOneShot(clip, sfxVolume);
+        }
+        else
+        {
+            AudioSource.PlayClipAtPoint(clip, transform.position, sfxVolume);
+        }
     }
 
     private bool IsTutorialAlreadyCompleted()

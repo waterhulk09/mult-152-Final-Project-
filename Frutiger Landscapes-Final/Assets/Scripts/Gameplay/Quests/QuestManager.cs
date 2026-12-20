@@ -10,14 +10,14 @@ public class QuestManager : MonoBehaviour
     public List<Quest> activeQuests = new List<Quest>();
     public List<Quest> allQuests = new List<Quest>();
     public List<Quest> unlockedQuests = new List<Quest>();
-    public Transform questListContainer;
-    public GameObject questButtonPrefab;
+    [Tooltip("Single static Quest button in your tab/UI (no cloning).")]
+    public Button questButton;
+    [Tooltip("Optional single Image used to display the quest icon. Falls back to the button's child Image if left empty.")]
+    public Image questIconImage;
     public QuestWindow questWindow;
 
     [Header("Formatting")]
     [SerializeField] private string bulletPrefix = "• ";
-
-    private readonly Dictionary<Quest, GameObject> questButtons = new Dictionary<Quest, GameObject>();
 
     private void Awake()
     {
@@ -31,11 +31,32 @@ public class QuestManager : MonoBehaviour
             activeQuests = new List<Quest>();
         }
 
+        if (questIconImage == null && questButton != null)
+        {
+            questIconImage = questButton.GetComponentInChildren<Image>(true);
+        }
+
+        HashSet<Quest> questsToBind = new HashSet<Quest>();
+        if (allQuests != null)
+        {
+            foreach (Quest quest in allQuests)
+            {
+                if (quest != null) questsToBind.Add(quest);
+            }
+        }
+
         foreach (Quest quest in activeQuests)
         {
-            if (quest == null) continue;
-            SetupQuest(quest, resetProgress: false);
+            if (quest != null) questsToBind.Add(quest);
         }
+
+        foreach (Quest quest in questsToBind)
+        {
+            bool isActive = activeQuests.Contains(quest);
+            SetupQuest(quest, resetProgress: false, bindUiButton: isActive);
+        }
+
+        RefreshQuestButtonVisibility();
     }
 
     public bool IsQuestUnlocked(Quest quest)
@@ -59,7 +80,77 @@ public class QuestManager : MonoBehaviour
             activeQuests.Add(quest);
         }
 
-        SetupQuest(quest, resetProgress: !alreadyActive);
+        SetupQuest(quest, resetProgress: !alreadyActive, bindUiButton: true);
+        RefreshQuestButtonVisibility();
+    }
+
+    public void SetQuestIcon(Quest quest)
+    {
+        if (questIconImage == null) return;
+
+        if (quest != null && quest.information.icon != null)
+        {
+            questIconImage.sprite = quest.information.icon;
+            questIconImage.enabled = true;
+        }
+        else
+        {
+            questIconImage.sprite = null;
+            questIconImage.enabled = false;
+        }
+    }
+
+    private void BindQuestButton(Quest quest)
+    {
+        if (questButton == null) return;
+
+        if (quest == null)
+        {
+            questButton.onClick.RemoveAllListeners();
+            questButton.gameObject.SetActive(false);
+            return;
+        }
+
+        questButton.gameObject.SetActive(true);
+
+        TMP_Text label = questButton.GetComponentInChildren<TMP_Text>(true);
+        if (label != null)
+        {
+            label.text = quest.information.title;
+        }
+
+        Quest capturedQuest = quest;
+        questButton.onClick.RemoveAllListeners();
+        questButton.onClick.AddListener(() =>
+        {
+            if (questWindow != null)
+            {
+                questWindow.Initialize(capturedQuest, false);
+            }
+        });
+    }
+
+    private void RefreshQuestButtonVisibility()
+    {
+        Quest current = GetFirstActiveIncompleteQuest();
+        SetQuestIcon(current);
+        BindQuestButton(current);
+    }
+
+    private Quest GetFirstActiveIncompleteQuest()
+    {
+        if (activeQuests == null) return null;
+
+        for (int i = activeQuests.Count - 1; i >= 0; i--)
+        {
+            Quest q = activeQuests[i];
+            if (q != null && !q.completed)
+            {
+                return q;
+            }
+        }
+
+        return null;
     }
 
     public void StartNewGame(bool clearActiveQuests = true)
@@ -74,15 +165,8 @@ public class QuestManager : MonoBehaviour
             unlockedQuests.Clear();
         }
 
-        foreach (var pair in questButtons)
-        {
-            if (pair.Value != null)
-            {
-                Destroy(pair.Value);
-            }
-        }
-        questButtons.Clear();
-
+        SetQuestIcon(null);
+        BindQuestButton(null);
         ResetAllQuests();
     }
 
@@ -113,13 +197,15 @@ public class QuestManager : MonoBehaviour
             quest.onQuestCompleted.AddListener(OnQuestCompleted);
         }
 
+        RefreshQuestButtonVisibility();
+
         if (questWindow != null)
         {
             questWindow.RefreshUI();
         }
     }
 
-    private void SetupQuest(Quest quest, bool resetProgress)
+    private void SetupQuest(Quest quest, bool resetProgress, bool bindUiButton)
     {
         if (resetProgress)
         {
@@ -130,44 +216,19 @@ public class QuestManager : MonoBehaviour
             quest.Initialize();
         }
 
+        quest.onQuestCompleted ??= new QuestCompletedEvent();
         quest.onQuestCompleted.RemoveListener(OnQuestCompleted);
         quest.onQuestCompleted.AddListener(OnQuestCompleted);
 
-        if (questButtonPrefab == null || questListContainer == null) return;
-
-        if (questButtons.TryGetValue(quest, out GameObject existingBtn) && existingBtn != null)
+        if (quest.completed && quest.parentMainQuest != null)
         {
-            existingBtn.SetActive(true);
-            return;
+            EvaluateMainQuest(quest.parentMainQuest);
         }
 
-        GameObject btnObj = Instantiate(questButtonPrefab, questListContainer);
-        questButtons[quest] = btnObj;
-
-        Image icon = btnObj.GetComponentInChildren<Image>();
-        if (icon != null && quest.information.icon != null)
+        if (bindUiButton)
         {
-            icon.sprite = quest.information.icon;
-        }
-
-        TMP_Text label = btnObj.GetComponentInChildren<TMP_Text>();
-        if (label != null)
-        {
-            label.text = quest.information.title;
-        }
-
-        Button btn = btnObj.GetComponent<Button>();
-        if (btn != null)
-        {
-            Quest capturedQuest = quest;
-            btn.onClick.RemoveAllListeners();
-            btn.onClick.AddListener(() =>
-            {
-                if (questWindow != null)
-                {
-                    questWindow.Initialize(capturedQuest, false);
-                }
-            });
+            SetQuestIcon(quest);
+            BindQuestButton(quest);
         }
     }
 
@@ -224,11 +285,9 @@ public class QuestManager : MonoBehaviour
 
     private void OnQuestCompleted(Quest quest)
     {
+        if (quest == null) return;
+
         Debug.Log($"Completed quest: {quest.information.title}");
-        if (questButtons.TryGetValue(quest, out GameObject btnObj) && btnObj != null)
-        {
-            btnObj.SetActive(false);
-        }
 
         // 1. Unlock and grant follow-up quests
         if (quest.questsToUnlock != null)
@@ -251,6 +310,8 @@ public class QuestManager : MonoBehaviour
         {
             EvaluateMainQuest(quest.parentMainQuest);
         }
+
+        RefreshQuestButtonVisibility();
     }
 
     private void EvaluateMainQuest(Quest mainQuest)
@@ -272,11 +333,12 @@ public class QuestManager : MonoBehaviour
             GrantQuest(mainQuest);
         }
 
-        if (mainQuest.goals != null && mainQuest.goals.Count > 0)
+        bool hasGoals = mainQuest.goals != null && mainQuest.goals.Count > 0;
+        if (hasGoals)
         {
-              int clamped = Mathf.Min(completedSubQuests, Mathf.Max(1, mainQuest.goals[0].requiredAmount)); 
-              
-              mainQuest.SetGoalProgress(0, clamped, false);
+            int required = Mathf.Max(1, mainQuest.goals[0].requiredAmount);
+            int clamped = Mathf.Min(completedSubQuests, required);
+            mainQuest.SetGoalProgress(0, clamped, clamped >= required);
         }
 
         if (questWindow != null)
@@ -284,7 +346,11 @@ public class QuestManager : MonoBehaviour
             questWindow.RefreshUI();
         }
 
-        if (completedSubQuests >= mainQuest.subQuests.Count)
+        bool readyToComplete = hasGoals
+            ? mainQuest.AreAllGoalsCompleted()
+            : completedSubQuests >= mainQuest.subQuests.Count;
+
+        if (readyToComplete)
         {
             mainQuest.CompleteQuest();
         }

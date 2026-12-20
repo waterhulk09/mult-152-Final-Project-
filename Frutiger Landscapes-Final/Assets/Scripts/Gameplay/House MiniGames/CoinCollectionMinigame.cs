@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class CoinCollectionMiniGame : MonoBehaviour
@@ -10,9 +11,25 @@ public class CoinCollectionMiniGame : MonoBehaviour
     [SerializeField] private bool exitOnWin = true;
     [SerializeField] private GameObject miniGameRoot;
 
-    [Header("Player Movement Lock")]
+    [Header("Player Movement & Input Lock")]
     [SerializeField] private PlayerMovement playerMovement;
+    [SerializeField] private PlayerJump playerJump;
     [SerializeField] private string playerTag = "Player";
+    [Tooltip("Optional PlayerInput component. If assigned, switches action maps while playing.")]
+    [SerializeField] private PlayerInput playerInput;
+    [SerializeField] private string gameplayActionMap = "Gameplay";
+    [SerializeField] private string miniGameActionMap = "MiniGames";
+    [Tooltip("Optional extra components to disable while playing.")]
+    [SerializeField] private Behaviour[] extraComponentsToDisableWhilePlaying;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] [Range(0f, 1f)] private float sfxVolume = 1f;
+    [SerializeField] private AudioClip startSound;
+    [SerializeField] private AudioClip coinCollectSound;
+    [SerializeField] private AudioClip coinExpireSound;
+    [SerializeField] private AudioClip completeSound;
+    [SerializeField] private AudioClip exitSound;
 
     [Header("Debug")]
     [SerializeField] private bool enableDebugLogs = true;
@@ -24,6 +41,8 @@ public class CoinCollectionMiniGame : MonoBehaviour
     [SerializeField] private string coinCountFormat = "Coins: {0} / {1}";
 
     [Header("Movement & Goal")]
+    [Tooltip("Assign MiniGames/MiniMovement here.")]
+    [SerializeField] private InputActionReference moveAction;
     [SerializeField] [Min(10f)] private float moveSpeed = 350f;
     [SerializeField] [Min(1)] private int coinsToCollect = 5;
     [SerializeField] [Min(1f)] private float pickupDistance = 50f;
@@ -48,15 +67,29 @@ public class CoinCollectionMiniGame : MonoBehaviour
 
     private bool isRunning;
     private int collectedCount;
+    private bool inputLocked;
     private bool wasMovementEnabled;
+    private bool wasJumpEnabled;
+    private bool[] previousExtraComponentStates;
+    private string previousActionMap;
     private float coinTimer;
 
     public bool IsRunning => isRunning;
     public int CollectedCount => collectedCount;
     public float CoinRemainingTime => coinTimer;
 
+    private void Awake()
+    {
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+    }
+
     private void OnEnable()
     {
+        moveAction?.action?.Enable();
+
         if (autoStartOnEnable)
         {
             StartMiniGame();
@@ -69,7 +102,8 @@ public class CoinCollectionMiniGame : MonoBehaviour
 
     private void OnDisable()
     {
-        SetPlayerMovementEnabled(true);
+        SetPlayerInputAndMovementLocked(false);
+        moveAction?.action?.Disable();
     }
 
     private void Update()
@@ -91,7 +125,7 @@ public class CoinCollectionMiniGame : MonoBehaviour
         collectedCount = 0;
 
         SetRootActive(true);
-        SetPlayerMovementEnabled(false);
+        SetPlayerInputAndMovementLocked(true);
 
         if (collectorImage != null)
         {
@@ -102,6 +136,7 @@ public class CoinCollectionMiniGame : MonoBehaviour
         UpdateCountText();
         RefreshStationsAndUI();
 
+        PlaySound(startSound);
         LogDebug("Coin collection started.");
         onMiniGameStarted?.Invoke();
     }
@@ -110,59 +145,163 @@ public class CoinCollectionMiniGame : MonoBehaviour
     public void ExitMiniGame()
     {
         isRunning = false;
-        SetPlayerMovementEnabled(true);
+        SetPlayerInputAndMovementLocked(false);
         SetRootActive(false);
         RefreshStationsAndUI();
 
+        PlaySound(exitSound);
         LogDebug("Coin collection exited.");
         onMiniGameExited?.Invoke();
     }
 
-    private void SetPlayerMovementEnabled(bool enabledState)
+    private void SetPlayerInputAndMovementLocked(bool locked)
     {
-        if (playerMovement == null && !string.IsNullOrWhiteSpace(playerTag))
+        if (!string.IsNullOrWhiteSpace(playerTag) && (playerMovement == null || playerJump == null || playerInput == null))
         {
             GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
             if (playerObj != null)
             {
-                playerMovement = playerObj.GetComponentInChildren<PlayerMovement>(true);
+                if (playerMovement == null)
+                {
+                    playerMovement = playerObj.GetComponentInChildren<PlayerMovement>(true);
+                }
+                if (playerJump == null)
+                {
+                    playerJump = playerObj.GetComponentInChildren<PlayerJump>(true);
+                }
+                if (playerInput == null)
+                {
+                    playerInput = playerObj.GetComponentInChildren<PlayerInput>(true);
+                }
             }
         }
 
-        if (playerMovement == null) return;
+        if (locked == inputLocked) return;
+        inputLocked = locked;
 
-        if (!enabledState)
+        if (locked)
         {
-            wasMovementEnabled = playerMovement.enabled;
-            playerMovement.enabled = false;
-
-            if (playerMovement.TryGetComponent(out Rigidbody rb) && !rb.isKinematic)
+            if (playerMovement != null)
             {
-                rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+                wasMovementEnabled = playerMovement.enabled;
+                playerMovement.enabled = false;
+
+                if (playerMovement.TryGetComponent(out Rigidbody rb) && !rb.isKinematic)
+                {
+                    rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+                }
+
+                if (playerMovement.TryGetComponent(out Animator anim))
+                {
+                    anim.SetFloat("Speed", 0f);
+                }
+
+                LogDebug("Disabled PlayerMovement.");
             }
 
-            if (playerMovement.TryGetComponent(out Animator anim))
+            if (playerJump != null)
             {
-                anim.SetFloat("Speed", 0f);
+                wasJumpEnabled = playerJump.enabled;
+                playerJump.enabled = false;
+                LogDebug("Disabled PlayerJump.");
             }
 
-            LogDebug("Disabled PlayerMovement.");
+            if (extraComponentsToDisableWhilePlaying != null && extraComponentsToDisableWhilePlaying.Length > 0)
+            {
+                previousExtraComponentStates = new bool[extraComponentsToDisableWhilePlaying.Length];
+                for (int i = 0; i < extraComponentsToDisableWhilePlaying.Length; i++)
+                {
+                    Behaviour comp = extraComponentsToDisableWhilePlaying[i];
+                    if (comp != null)
+                    {
+                        previousExtraComponentStates[i] = comp.enabled;
+                        comp.enabled = false;
+                    }
+                }
+            }
+
+            if (playerInput != null)
+            {
+                previousActionMap = playerInput.currentActionMap != null
+                    ? playerInput.currentActionMap.name
+                    : gameplayActionMap;
+
+                if (!string.IsNullOrWhiteSpace(miniGameActionMap))
+                {
+                    playerInput.SwitchCurrentActionMap(miniGameActionMap);
+                }
+
+                if (playerInput.actions != null && !string.IsNullOrWhiteSpace(gameplayActionMap))
+                {
+                    var gameplayMap = playerInput.actions.FindActionMap(gameplayActionMap, false);
+                    gameplayMap?.Disable();
+                }
+            }
         }
-        else if (wasMovementEnabled)
+        else
         {
-            playerMovement.enabled = true;
-            wasMovementEnabled = false;
-            LogDebug("Re-enabled PlayerMovement.");
+            if (playerMovement != null && wasMovementEnabled)
+            {
+                playerMovement.enabled = true;
+                wasMovementEnabled = false;
+                LogDebug("Re-enabled PlayerMovement.");
+            }
+
+            if (playerJump != null && wasJumpEnabled)
+            {
+                playerJump.enabled = true;
+                wasJumpEnabled = false;
+                LogDebug("Re-enabled PlayerJump.");
+            }
+
+            if (extraComponentsToDisableWhilePlaying != null && previousExtraComponentStates != null)
+            {
+                int count = Mathf.Min(extraComponentsToDisableWhilePlaying.Length, previousExtraComponentStates.Length);
+                for (int i = 0; i < count; i++)
+                {
+                    Behaviour comp = extraComponentsToDisableWhilePlaying[i];
+                    if (comp != null)
+                    {
+                        comp.enabled = previousExtraComponentStates[i];
+                    }
+                }
+            }
+            previousExtraComponentStates = null;
+
+            if (playerInput != null)
+            {
+                string restoreMap = !string.IsNullOrWhiteSpace(previousActionMap)
+                    ? previousActionMap
+                    : gameplayActionMap;
+
+                if (playerInput.actions != null && !string.IsNullOrWhiteSpace(gameplayActionMap))
+                {
+                    var gameplayMap = playerInput.actions.FindActionMap(gameplayActionMap, false);
+                    gameplayMap?.Enable();
+                }
+
+                if (!string.IsNullOrWhiteSpace(restoreMap))
+                {
+                    playerInput.SwitchCurrentActionMap(restoreMap);
+                }
+            }
+            previousActionMap = null;
         }
+    }
+
+    private Vector2 ReadMoveInput()
+    {
+        if (moveAction == null || moveAction.action == null) return Vector2.zero;
+
+        Vector2 actionValue = moveAction.action.ReadValue<Vector2>();
+        return Vector2.ClampMagnitude(actionValue, 1f);
     }
 
     private void MoveCollector()
     {
         if (collectorImage == null) return;
 
-        float x = Input.GetAxisRaw("Horizontal");
-        float y = Input.GetAxisRaw("Vertical");
-        Vector2 dir = new Vector2(x, y).normalized;
+        Vector2 dir = ReadMoveInput();
 
         RectTransform rect = collectorImage.rectTransform;
         Vector2 pos = rect.anchoredPosition + dir * moveSpeed * Time.deltaTime;
@@ -179,6 +318,7 @@ public class CoinCollectionMiniGame : MonoBehaviour
         if (coinTimer <= 0f)
         {
             coinImage.gameObject.SetActive(false);
+            PlaySound(coinExpireSound);
             LogDebug("Coin expired before pickup; respawning.");
             onCoinExpired?.Invoke();
             RespawnCoin(ignorePreviousCoin: true);
@@ -197,6 +337,7 @@ public class CoinCollectionMiniGame : MonoBehaviour
         if (dist <= pickupDistance)
         {
             collectedCount++;
+            PlaySound(coinCollectSound);
             LogDebug($"Collected coin {collectedCount}/{coinsToCollect}");
             onCoinCollected?.Invoke();
 
@@ -258,6 +399,20 @@ public class CoinCollectionMiniGame : MonoBehaviour
         coinTimer = Mathf.Max(0.1f, coinLifetimeSeconds);
     }
 
+    private void PlaySound(AudioClip clip)
+    {
+        if (clip == null) return;
+
+        if (audioSource != null)
+        {
+            audioSource.PlayOneShot(clip, sfxVolume);
+        }
+        else
+        {
+            AudioSource.PlayClipAtPoint(clip, transform.position, sfxVolume);
+        }
+    }
+
     private void UpdateCountText()
     {
         if (coinCountLabel != null)
@@ -272,9 +427,10 @@ public class CoinCollectionMiniGame : MonoBehaviour
         if (!isRunning) return;
 
         isRunning = false;
-        SetPlayerMovementEnabled(true);
+        SetPlayerInputAndMovementLocked(false);
         ReportGoalProgress(1);
         RefreshStationsAndUI();
+        PlaySound(completeSound);
         LogDebug("Coin collection completed!");
         onMiniGameCompleted?.Invoke();
 

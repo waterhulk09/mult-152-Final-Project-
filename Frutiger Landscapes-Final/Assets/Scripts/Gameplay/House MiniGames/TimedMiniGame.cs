@@ -1,6 +1,8 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class TimedMiniGame : MonoBehaviour
@@ -9,6 +11,30 @@ public class TimedMiniGame : MonoBehaviour
     [SerializeField] private bool autoStartOnEnable = false;
     [SerializeField] private bool exitOnWin = true;
     [SerializeField] private GameObject miniGameRoot;
+
+    [Header("Player Movement & Input Lock")]
+    [SerializeField] private PlayerMovement playerMovement;
+    [SerializeField] private PlayerJump playerJump;
+    [SerializeField] private string playerTag = "Player";
+    [Tooltip("Optional PlayerInput component. If assigned, switches action maps while playing.")]
+    [SerializeField] private PlayerInput playerInput;
+    [SerializeField] private string gameplayActionMap = "Gameplay";
+    [SerializeField] private string miniGameActionMap = "MiniGames";
+    [Tooltip("Movement/jump/look scripts to temporarily disable while playing (e.g., FirstPersonController, CharacterController).")]
+    [SerializeField] private Behaviour[] componentsToDisableWhilePlaying;
+    [SerializeField] private bool zeroRigidbodyVelocityOnLock = true;
+    [SerializeField] private Rigidbody playerRigidbody;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] [Range(0f, 1f)] private float sfxVolume = 1f;
+    [SerializeField] [Range(0f, 0.25f)] private float pitchRandomness = 0.06f;
+    [SerializeField] private AudioClip startSound;
+    [SerializeField] private AudioClip hitSound;
+    [SerializeField] private AudioClip missSound;
+    [SerializeField] private AudioClip completeSound;
+    [SerializeField] private AudioClip failSound;
+    [SerializeField] private AudioClip exitSound;
 
     [Header("Debug")]
     [SerializeField] private bool enableDebugLogs = true;
@@ -23,8 +49,9 @@ public class TimedMiniGame : MonoBehaviour
     [SerializeField] [Range(0.02f, 0.25f)] private float targetHalfWidth = 0.08f;
     [SerializeField] [Range(0.05f, 1f)] private float fillPerHit = 0.25f;
     [SerializeField] [Range(0f, 0.5f)] private float missPenalty = 0.1f;
-    [SerializeField] private KeyCode timingActionKey = KeyCode.A;
-    [SerializeField] private string timingPromptText = "Press A";
+    [Tooltip("Assign MiniGames/PromptPress here.")]
+    [SerializeField] private InputActionReference timingAction;
+    [SerializeField] private string timingPromptText = "Press C / Q";
     [SerializeField] private string progressLabelFormat = "Progress: {0:P0}";
 
     [Header("Randomize On Each Press")]
@@ -52,17 +79,32 @@ public class TimedMiniGame : MonoBehaviour
     public UnityEvent onMiniGameExited;
 
     private bool isRunning;
+    private bool inputLocked;
     private float remainingTime;
     private float markerNormalized;
     private int markerDirection = 1;
     private float fillProgress;
+    private bool wasMovementEnabled;
+    private bool wasJumpEnabled;
+    private bool[] previousComponentStates;
+    private string previousActionMap;
 
     public bool IsRunning => isRunning;
     public float RemainingTime => remainingTime;
     public float TimedDurationSeconds => timedDurationSeconds;
 
+    private void Awake()
+    {
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+    }
+
     private void OnEnable()
     {
+        timingAction?.action?.Enable();
+
         if (autoStartOnEnable)
         {
             StartMiniGame();
@@ -71,6 +113,12 @@ public class TimedMiniGame : MonoBehaviour
         {
             SetRootActive(false);
         }
+    }
+
+    private void OnDisable()
+    {
+        SetPlayerInputLocked(false);
+        timingAction?.action?.Disable();
     }
 
     private void Update()
@@ -82,6 +130,7 @@ public class TimedMiniGame : MonoBehaviour
         {
             remainingTime = 0f;
             isRunning = false;
+            PlaySound(failSound);
             LogDebug("Timed mini-game failed (time ran out).");
             onMiniGameFailed?.Invoke();
 
@@ -90,6 +139,8 @@ public class TimedMiniGame : MonoBehaviour
                 StartMiniGame();
                 return;
             }
+
+            SetPlayerInputLocked(false);
         }
 
         UpdateTimingBarMechanic();
@@ -104,6 +155,8 @@ public class TimedMiniGame : MonoBehaviour
         markerNormalized = 0f;
         markerDirection = 1;
 
+        SetPlayerInputLocked(true);
+
         if (promptLabel != null)
         {
             promptLabel.text = timingPromptText;
@@ -114,6 +167,7 @@ public class TimedMiniGame : MonoBehaviour
         UpdateTimingBarVisuals();
         RefreshStationsAndUI();
 
+        PlaySound(startSound);
         LogDebug("Timed mini-game started.");
         onMiniGameStarted?.Invoke();
     }
@@ -122,8 +176,10 @@ public class TimedMiniGame : MonoBehaviour
     public void ExitMiniGame()
     {
         isRunning = false;
+        SetPlayerInputLocked(false);
         SetRootActive(false);
         RefreshStationsAndUI();
+        PlaySound(exitSound);
         LogDebug("Exited timed mini-game.");
         onMiniGameExited?.Invoke();
     }
@@ -136,9 +192,15 @@ public class TimedMiniGame : MonoBehaviour
         fillProgress = 0f;
         markerNormalized = 0f;
         markerDirection = 1;
+        SetPlayerInputLocked(false);
         UpdateTimingBarVisuals();
         SetRootActive(false);
         RefreshStationsAndUI();
+    }
+
+    private bool WasTimingActionPressedThisFrame()
+    {
+        return timingAction != null && timingAction.action != null && timingAction.action.WasPressedThisFrame();
     }
 
     private void UpdateTimingBarMechanic()
@@ -155,17 +217,19 @@ public class TimedMiniGame : MonoBehaviour
             markerDirection = 1;
         }
 
-        if (Input.GetKeyDown(timingActionKey))
+        if (WasTimingActionPressedThisFrame())
         {
             bool hitTarget = Mathf.Abs(markerNormalized - targetCenter) <= targetHalfWidth;
             if (hitTarget)
             {
                 fillProgress = Mathf.Clamp01(fillProgress + fillPerHit);
+                PlaySound(hitSound);
                 LogDebug("Timing hit! Fill: " + Mathf.RoundToInt(fillProgress * 100f) + "%");
             }
             else
             {
                 fillProgress = Mathf.Clamp01(fillProgress - missPenalty);
+                PlaySound(missSound);
                 LogDebug("Timing miss! Fill: " + Mathf.RoundToInt(fillProgress * 100f) + "%");
             }
 
@@ -185,6 +249,163 @@ public class TimedMiniGame : MonoBehaviour
         UpdateTimingBarVisuals();
     }
 
+    private void ResolvePlayerReferences()
+    {
+        if (string.IsNullOrWhiteSpace(playerTag)) return;
+        if (playerMovement != null && playerJump != null && playerInput != null && playerRigidbody != null) return;
+
+        GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
+        if (playerObj == null) return;
+
+        if (playerMovement == null) playerMovement = playerObj.GetComponentInChildren<PlayerMovement>(true);
+        if (playerJump == null) playerJump = playerObj.GetComponentInChildren<PlayerJump>(true);
+        if (playerInput == null) playerInput = playerObj.GetComponentInChildren<PlayerInput>(true);
+        if (playerRigidbody == null) playerRigidbody = playerObj.GetComponentInChildren<Rigidbody>(true);
+    }
+
+    private void SetPlayerInputLocked(bool locked)
+    {
+        if (locked)
+        {
+            ResolvePlayerReferences();
+        }
+
+        if (locked == inputLocked) return;
+        inputLocked = locked;
+
+        if (locked)
+        {
+            if (playerMovement != null)
+            {
+                wasMovementEnabled = playerMovement.enabled;
+                playerMovement.enabled = false;
+
+                if (zeroRigidbodyVelocityOnLock && playerMovement.TryGetComponent(out Rigidbody rb) && !rb.isKinematic)
+                {
+                    rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+                }
+
+                if (playerMovement.TryGetComponent(out Animator anim))
+                {
+                    anim.SetFloat("Speed", 0f);
+                }
+
+                LogDebug("Disabled PlayerMovement.");
+            }
+
+            if (playerJump != null)
+            {
+                wasJumpEnabled = playerJump.enabled;
+                playerJump.enabled = false;
+                LogDebug("Disabled PlayerJump.");
+            }
+
+            if (componentsToDisableWhilePlaying != null && componentsToDisableWhilePlaying.Length > 0)
+            {
+                previousComponentStates = new bool[componentsToDisableWhilePlaying.Length];
+                for (int i = 0; i < componentsToDisableWhilePlaying.Length; i++)
+                {
+                    Behaviour comp = componentsToDisableWhilePlaying[i];
+                    if (comp != null)
+                    {
+                        previousComponentStates[i] = comp.enabled;
+                        comp.enabled = false;
+                    }
+                }
+            }
+
+            if (playerInput != null)
+            {
+                previousActionMap = playerInput.currentActionMap != null
+                    ? playerInput.currentActionMap.name
+                    : gameplayActionMap;
+
+                if (!string.IsNullOrWhiteSpace(miniGameActionMap))
+                {
+                    playerInput.SwitchCurrentActionMap(miniGameActionMap);
+                }
+
+                if (playerInput.actions != null && !string.IsNullOrWhiteSpace(gameplayActionMap))
+                {
+                    var gameplayMap = playerInput.actions.FindActionMap(gameplayActionMap, false);
+                    gameplayMap?.Disable();
+                }
+            }
+
+            if (zeroRigidbodyVelocityOnLock && playerRigidbody != null && !playerRigidbody.isKinematic)
+            {
+                playerRigidbody.linearVelocity = Vector3.zero;
+                playerRigidbody.angularVelocity = Vector3.zero;
+            }
+        }
+        else
+        {
+            if (playerMovement != null && wasMovementEnabled)
+            {
+                playerMovement.enabled = true;
+                wasMovementEnabled = false;
+                LogDebug("Re-enabled PlayerMovement.");
+            }
+
+            if (playerJump != null && wasJumpEnabled)
+            {
+                playerJump.enabled = true;
+                wasJumpEnabled = false;
+                LogDebug("Re-enabled PlayerJump.");
+            }
+
+            if (componentsToDisableWhilePlaying != null && previousComponentStates != null)
+            {
+                int count = Mathf.Min(componentsToDisableWhilePlaying.Length, previousComponentStates.Length);
+                for (int i = 0; i < count; i++)
+                {
+                    Behaviour comp = componentsToDisableWhilePlaying[i];
+                    if (comp != null)
+                    {
+                        comp.enabled = previousComponentStates[i];
+                    }
+                }
+            }
+            previousComponentStates = null;
+
+            if (playerInput != null)
+            {
+                string restoreMap = !string.IsNullOrWhiteSpace(previousActionMap)
+                    ? previousActionMap
+                    : gameplayActionMap;
+
+                if (playerInput.actions != null && !string.IsNullOrWhiteSpace(gameplayActionMap))
+                {
+                    var gameplayMap = playerInput.actions.FindActionMap(gameplayActionMap, false);
+                    gameplayMap?.Enable();
+                }
+
+                if (!string.IsNullOrWhiteSpace(restoreMap))
+                {
+                    playerInput.SwitchCurrentActionMap(restoreMap);
+                }
+            }
+            previousActionMap = null;
+        }
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (clip == null) return;
+
+        if (audioSource != null)
+        {
+            float originalPitch = audioSource.pitch;
+            audioSource.pitch = 1f + Random.Range(-pitchRandomness, pitchRandomness);
+            audioSource.PlayOneShot(clip, sfxVolume);
+            audioSource.pitch = originalPitch;
+        }
+        else
+        {
+            AudioSource.PlayClipAtPoint(clip, transform.position, sfxVolume);
+        }
+    }
+
     private void RandomizeTargetZone()
     {
         float minSafe = Mathf.Clamp(Mathf.Min(randomMinCenter, randomMaxCenter), targetHalfWidth + 0.02f, 0.98f - targetHalfWidth);
@@ -192,7 +413,6 @@ public class TimedMiniGame : MonoBehaviour
 
         float nextCenter = Random.Range(minSafe, maxSafe);
 
-        // Avoid picking almost the exact same spot back-to-back when the range allows it
         if (maxSafe - minSafe > 0.1f && Mathf.Abs(nextCenter - targetCenter) < 0.1f)
         {
             nextCenter = nextCenter + 0.2f <= maxSafe ? nextCenter + 0.2f : nextCenter - 0.2f;
@@ -243,12 +463,17 @@ public class TimedMiniGame : MonoBehaviour
         isRunning = false;
         ReportGoalProgress(1);
         RefreshStationsAndUI();
+        PlaySound(completeSound);
         LogDebug("Timed mini-game completed.");
         onMiniGameCompleted?.Invoke();
 
         if (exitOnWin)
         {
             ExitMiniGame();
+        }
+        else
+        {
+            SetPlayerInputLocked(false);
         }
     }
 

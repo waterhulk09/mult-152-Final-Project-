@@ -265,9 +265,25 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: moveAction
+      value: 
+      objectReference: {fileID: 6657509873470150641, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}
+    - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: playerJump
+      value: 
+      objectReference: {fileID: 1903318735}
+    - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: questTitle
       value: Starting Out
       objectReference: {fileID: 0}
+    - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: startSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 4f3b854accf102949aefbcff85afcc76, type: 3}
+    - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: audioSource
+      value: 
+      objectReference: {fileID: 122679585}
     - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: statusLabel
       value: 
@@ -280,6 +296,10 @@ PrefabInstance:
       propertyPath: miniGameRoot
       value: 
       objectReference: {fileID: 122679583}
+    - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: completeSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 8ddea6fce17f05f4da11847590dfad61, type: 3}
     - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: coinCountLabel
       value: 
@@ -305,9 +325,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1903318730}
     - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: coinExpireSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 9501cb3fa7cd7464c8e8f99e73aa2f79, type: 3}
+    - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: collectorMarker
       value: 
       objectReference: {fileID: 52309047}
+    - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: coinCollectSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 279bf3da4a8355f49aa27d1a41a7576e, type: 3}
     - target: {fileID: 1188944414612112272, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: coinLifetimeSeconds
       value: 2
@@ -465,9 +493,41 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: swapSound
+      value: 
+      objectReference: {fileID: 8300000, guid: ff7098deeb37af14fbeafddb6a523da3, type: 3}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: moveAction
+      value: 
+      objectReference: {fileID: 6657509873470150641, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: playerJump
+      value: 
+      objectReference: {fileID: 1903318735}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: questTitle
       value: Starting Out
       objectReference: {fileID: 0}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: resetSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 31522103f3773374b8e9ba1e0bf11a07, type: 3}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: startSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 4f3b854accf102949aefbcff85afcc76, type: 3}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: audioSource
+      value: 
+      objectReference: {fileID: 1757559347}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: pickUpSound
+      value: 
+      objectReference: {fileID: 8300000, guid: ee047f858a7e87d42bcef600840af11d, type: 3}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: placeAction
+      value: 
+      objectReference: {fileID: 3327897727528408595, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: statusLabel
       value: 
@@ -481,9 +541,17 @@ PrefabInstance:
       value: 99
       objectReference: {fileID: 0}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: putDownSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 2a9ed3db70f8fd74dadedbcb9bba03c7, type: 3}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: tileTemplate
       value: 
       objectReference: {fileID: 686808928}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: completeSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 8ddea6fce17f05f4da11847590dfad61, type: 3}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: gridContainer
       value: 
@@ -497,9 +565,17 @@ PrefabInstance:
       value: 110
       objectReference: {fileID: 0}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: playerMovement
+      value: 
+      objectReference: {fileID: 1903318730}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: randomMinValue
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: moveCursorSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 8a640b3af1e79324e9b31b0e2b8d2664, type: 3}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: targetOrderLabel
       value: 
@@ -526,7 +602,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: sortingPromptFormat
-      value: 'Grid {0} Slots | Swaps: {1} (Controls Arrows + C)'
+      value: 'Grid {0} Slots | Swaps: {1} (Controls WASD + K)'
       objectReference: {fileID: 0}
     - target: {fileID: 3278098513516197001, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: randomizeEachTileColor
@@ -681,9 +757,33 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 12297732}
     - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: hitSound
+      value: 
+      objectReference: {fileID: 8300000, guid: ee047f858a7e87d42bcef600840af11d, type: 3}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: failSound
+      value: 
+      objectReference: {fileID: 8300000, guid: b5ce9c05f69d6fe41b1a1e8bd30ae51d, type: 3}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: missSound
+      value: 
+      objectReference: {fileID: 8300000, guid: ab83c897b2a0c3347919e4a6b75c21d7, type: 3}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: playerJump
+      value: 
+      objectReference: {fileID: 1903318735}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: questTitle
       value: Starting Out
       objectReference: {fileID: 0}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: startSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 4f3b854accf102949aefbcff85afcc76, type: 3}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: audioSource
+      value: 
+      objectReference: {fileID: 1355230952}
     - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: promptLabel
       value: 
@@ -697,6 +797,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1849618945}
     - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: completeSound
+      value: 
+      objectReference: {fileID: 8300000, guid: e5e7a55f597741e4095e6b32683e870b, type: 3}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: progressLabel
       value: 
       objectReference: {fileID: 1831192090}
@@ -708,6 +812,14 @@ PrefabInstance:
       propertyPath: greenFillImage
       value: 
       objectReference: {fileID: 111830090}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: playerMovement
+      value: 
+      objectReference: {fileID: 1903318730}
+    - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
+      propertyPath: playerRigidbody
+      value: 
+      objectReference: {fileID: 1903318737}
     - target: {fileID: 3490149316523351455, guid: a3ab7f98b2e0a5b46bc39d5bbcafc01d, type: 3}
       propertyPath: onMiniGameCompleted.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
       value: 1
@@ -1345,6 +1457,11 @@ GameObject:
 --- !u!224 &122679584 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2047984766043922817, guid: d4e877748929f2448b4ccc01e34b8509, type: 3}
+  m_PrefabInstance: {fileID: 3090343754163777925}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &122679585 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 4534193053860242668, guid: d4e877748929f2448b4ccc01e34b8509, type: 3}
   m_PrefabInstance: {fileID: 3090343754163777925}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &158617289
@@ -13702,7 +13819,7 @@ PrefabInstance:
       objectReference: {fileID: 42741801}
     - target: {fileID: 24364462129547191, guid: f2946cfb9c889c34b954911c3ee76355, type: 3}
       propertyPath: nextSceneName
-      value: End
+      value: City
       objectReference: {fileID: 0}
     - target: {fileID: 24364462129547191, guid: f2946cfb9c889c34b954911c3ee76355, type: 3}
       propertyPath: transitionDelay
@@ -14001,6 +14118,11 @@ Transform:
 --- !u!1 &1355230950 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8766892952874782517, guid: d4e877748929f2448b4ccc01e34b8509, type: 3}
+  m_PrefabInstance: {fileID: 3090343754163777925}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &1355230952 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 6983113511315674547, guid: d4e877748929f2448b4ccc01e34b8509, type: 3}
   m_PrefabInstance: {fileID: 3090343754163777925}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1355334595 stripped
@@ -15931,6 +16053,7 @@ MonoBehaviour:
   questToGive: {fileID: 11400000, guid: efa73c3f6cc86a04992e9d84b5379bbf, type: 2}
   questContentsPopup: {fileID: 960370221}
   grantOnKeyPress: 1
+  interactAction: {fileID: 0}
   interactKey: 19
   grantOnTouch: 0
   grantOnClick: 1
@@ -15941,6 +16064,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   includeChildCollidersOnClick: 1
+  audioSource: {fileID: 0}
+  sfxVolume: 1
+  grantSound: {fileID: 0}
+  tutorialBlockedSound: {fileID: 0}
+  reopenSound: {fileID: 0}
   isTutorialQuest: 0
   playerTag: Player
   disableAfterGrant: 0
@@ -19611,6 +19739,11 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4476453907343685636, guid: d4e877748929f2448b4ccc01e34b8509, type: 3}
   m_PrefabInstance: {fileID: 3090343754163777925}
   m_PrefabAsset: {fileID: 0}
+--- !u!82 &1757559347 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 845535853859616287, guid: d4e877748929f2448b4ccc01e34b8509, type: 3}
+  m_PrefabInstance: {fileID: 3090343754163777925}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &1757710961
 Mesh:
   m_ObjectHideFlags: 0
@@ -21448,6 +21581,22 @@ MonoBehaviour:
 --- !u!95 &1903318734 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 6021187142091589933, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
+  m_PrefabInstance: {fileID: 1903318722}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1903318735 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 244640119960573484, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
+  m_PrefabInstance: {fileID: 1903318722}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce69288bbd19d18458b1429c7278e9d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerJump
+--- !u!54 &1903318737 stripped
+Rigidbody:
+  m_CorrespondingSourceObject: {fileID: 8993475294984462712, guid: e2ac40673d4396d4c85d0e30cadb1628, type: 3}
   m_PrefabInstance: {fileID: 1903318722}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1909783657

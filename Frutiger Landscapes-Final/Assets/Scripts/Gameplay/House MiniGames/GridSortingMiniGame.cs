@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class GridSortingMiniGame : MonoBehaviour
@@ -11,6 +12,30 @@ public class GridSortingMiniGame : MonoBehaviour
     [SerializeField] private bool autoStartOnEnable = false;
     [SerializeField] private bool exitOnWin = true;
     [SerializeField] private GameObject miniGameRoot;
+
+    [Header("Player Movement & Input Lock")]
+    [SerializeField] private PlayerMovement playerMovement;
+    [SerializeField] private PlayerJump playerJump;
+    [SerializeField] private string playerTag = "Player";
+    [Tooltip("Optional PlayerInput component. If assigned, switches action maps while playing.")]
+    [SerializeField] private PlayerInput playerInput;
+    [SerializeField] private string gameplayActionMap = "Gameplay";
+    [SerializeField] private string miniGameActionMap = "MiniGames";
+    [Tooltip("Optional extra components to disable while playing.")]
+    [SerializeField] private Behaviour[] extraComponentsToDisableWhilePlaying;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] [Range(0f, 1f)] private float sfxVolume = 1f;
+    [SerializeField] [Range(0f, 0.25f)] private float pitchRandomness = 0.06f;
+    [SerializeField] private AudioClip startSound;
+    [SerializeField] private AudioClip moveCursorSound;
+    [SerializeField] private AudioClip pickUpSound;
+    [SerializeField] private AudioClip putDownSound;
+    [SerializeField] private AudioClip swapSound;
+    [SerializeField] private AudioClip resetSound;
+    [SerializeField] private AudioClip completeSound;
+    [SerializeField] private AudioClip exitSound;
 
     [Header("Debug")]
     [SerializeField] private bool enableDebugLogs = true;
@@ -32,24 +57,25 @@ public class GridSortingMiniGame : MonoBehaviour
     [SerializeField] private bool randomizeTargetOrderOnPress = false;
     [SerializeField] private bool randomizeOnEverySwap = false;
 
-    [Header("4x4 Grid Sorting Mechanic")]
+    [Header("Grid Sorting Mechanic")]
     [SerializeField] [Range(4, 16)] private int slotCount = 16;
     [SerializeField] [Range(2, 6)] private int gridColumns = 4;
+    [SerializeField] private Vector2 tileSize = new Vector2(80f, 80f);
     [SerializeField] private Vector2 gridSpacing = new Vector2(95f, 95f);
     [SerializeField] private float selectedLiftOffset = 14f;
-    [SerializeField] private KeyCode upSlotKey = KeyCode.UpArrow;
-    [SerializeField] private KeyCode downSlotKey = KeyCode.DownArrow;
-    [SerializeField] private KeyCode prevSlotKey = KeyCode.LeftArrow;
-    [SerializeField] private KeyCode nextSlotKey = KeyCode.RightArrow;
-    [SerializeField] private KeyCode placeItemKey = KeyCode.Space;
-    [SerializeField] private string sortingPromptFormat = "Grid {0} Slots | Swaps: {1} (Arrows + Space)";
+    [Tooltip("Assign MiniGames/MiniMovement here for grid navigation.")]
+    [SerializeField] private InputActionReference moveAction;
+    [Tooltip("Assign MiniGames/PromptPress here for pick/place/swap.")]
+    [SerializeField] private InputActionReference placeAction;
+    [SerializeField] private float moveRepeatDelay = 0.18f;
+    [SerializeField] private string sortingPromptFormat = "Grid {0} Slots | Swaps: {1}";
 
     [Header("Grid UI (Optional)")]
     [SerializeField] private RectTransform gridContainer;
     [SerializeField] private RectTransform tileTemplate;
     [SerializeField] private TMP_Text statusLabel;
     [SerializeField] private TMP_Text targetOrderLabel;
-    [SerializeField] private string targetOrderFormat = "Target (Right to Left): {0}";
+    [SerializeField] private string targetOrderFormat = "Target (Left to Right): {0}";
     [SerializeField] private bool showFullGridTargetOrder = false;
     [SerializeField] private List<Image> slotHighlights = new List<Image>();
     [SerializeField] private List<Color> fallbackColors = new List<Color>
@@ -71,11 +97,21 @@ public class GridSortingMiniGame : MonoBehaviour
     public UnityEvent onMiniGameCompleted;
     public UnityEvent onMiniGameExited;
 
+    private const float MaxTileDimension = 80f;
+
     private bool isRunning;
+    private bool inputLocked;
+    private bool wasMovementEnabled;
+    private bool wasJumpEnabled;
+    private bool[] previousExtraComponentStates;
+    private string previousActionMap;
+
     private int swapCount;
     private int selectedSlot;
     private int heldSlotIndex = -1;
     private int shuffleCounter;
+    private float moveRepeatTimer;
+    private Vector2Int lastNavDir = Vector2Int.zero;
 
     private readonly List<int> currentOrder = new List<int>();
     private readonly List<int> previousOrder = new List<int>();
@@ -102,8 +138,26 @@ public class GridSortingMiniGame : MonoBehaviour
         return includeChildren ? entity.GetComponentInChildren<T>(true) : null;
     }
 
+    private void OnValidate()
+    {
+        tileSize.x = Mathf.Clamp(tileSize.x, 16f, MaxTileDimension);
+        tileSize.y = Mathf.Clamp(tileSize.y, 16f, MaxTileDimension);
+    }
+
+    private void Awake()
+    {
+        OnValidate();
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+    }
+
     private void OnEnable()
     {
+        moveAction?.action?.Enable();
+        placeAction?.action?.Enable();
+
         if (autoStartOnEnable)
         {
             StartMiniGame();
@@ -116,7 +170,11 @@ public class GridSortingMiniGame : MonoBehaviour
 
     private void OnDisable()
     {
+        SetPlayerInputAndMovementLocked(false);
         ClearSpawnedTiles();
+
+        moveAction?.action?.Disable();
+        placeAction?.action?.Disable();
     }
 
     private void Update()
@@ -132,13 +190,17 @@ public class GridSortingMiniGame : MonoBehaviour
         swapCount = 0;
         selectedSlot = 0;
         heldSlotIndex = -1;
+        moveRepeatTimer = 0f;
+        lastNavDir = Vector2Int.zero;
 
         SetRootActive(true);
+        SetPlayerInputAndMovementLocked(true);
         SetupRandomizedGrid();
         UpdateVisuals();
         RefreshStationsAndUI();
 
-        LogDebug("4x4 Grid sorting started with order: " + string.Join(", ", currentOrder));
+        PlaySound(startSound);
+        LogDebug("Grid sorting started with order: " + string.Join(", ", currentOrder));
         onMiniGameStarted?.Invoke();
     }
 
@@ -147,13 +209,207 @@ public class GridSortingMiniGame : MonoBehaviour
     {
         isRunning = false;
         heldSlotIndex = -1;
+        SetPlayerInputAndMovementLocked(false);
         ClearSpawnedTiles();
         RestoreSeedItemsIfNeeded();
         SetRootActive(false);
         RefreshStationsAndUI();
 
-        LogDebug("Exited 4x4 grid mini-game.");
+        PlaySound(exitSound);
+        LogDebug("Exited grid mini-game.");
         onMiniGameExited?.Invoke();
+    }
+
+    private void ResolvePlayerReferences()
+    {
+        if (string.IsNullOrWhiteSpace(playerTag)) return;
+        if (playerMovement != null && playerJump != null && playerInput != null) return;
+
+        GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
+        if (playerObj == null) return;
+
+        if (playerMovement == null) playerMovement = playerObj.GetComponentInChildren<PlayerMovement>(true);
+        if (playerJump == null) playerJump = playerObj.GetComponentInChildren<PlayerJump>(true);
+        if (playerInput == null) playerInput = playerObj.GetComponentInChildren<PlayerInput>(true);
+    }
+
+    private void SetPlayerInputAndMovementLocked(bool locked)
+    {
+        if (locked)
+        {
+            ResolvePlayerReferences();
+        }
+
+        if (locked == inputLocked) return;
+        inputLocked = locked;
+
+        if (locked)
+        {
+            if (playerMovement != null)
+            {
+                wasMovementEnabled = playerMovement.enabled;
+                playerMovement.enabled = false;
+
+                if (playerMovement.TryGetComponent(out Rigidbody rb) && !rb.isKinematic)
+                {
+                    rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+                }
+
+                if (playerMovement.TryGetComponent(out Animator anim))
+                {
+                    anim.SetFloat("Speed", 0f);
+                }
+            }
+
+            if (playerJump != null)
+            {
+                wasJumpEnabled = playerJump.enabled;
+                playerJump.enabled = false;
+            }
+
+            if (extraComponentsToDisableWhilePlaying != null && extraComponentsToDisableWhilePlaying.Length > 0)
+            {
+                previousExtraComponentStates = new bool[extraComponentsToDisableWhilePlaying.Length];
+                for (int i = 0; i < extraComponentsToDisableWhilePlaying.Length; i++)
+                {
+                    Behaviour comp = extraComponentsToDisableWhilePlaying[i];
+                    if (comp != null)
+                    {
+                        previousExtraComponentStates[i] = comp.enabled;
+                        comp.enabled = false;
+                    }
+                }
+            }
+
+            if (playerInput != null)
+            {
+                previousActionMap = playerInput.currentActionMap != null
+                    ? playerInput.currentActionMap.name
+                    : gameplayActionMap;
+
+                if (!string.IsNullOrWhiteSpace(miniGameActionMap))
+                {
+                    playerInput.SwitchCurrentActionMap(miniGameActionMap);
+                }
+
+                if (playerInput.actions != null && !string.IsNullOrWhiteSpace(gameplayActionMap))
+                {
+                    var gameplayMap = playerInput.actions.FindActionMap(gameplayActionMap, false);
+                    gameplayMap?.Disable();
+                }
+            }
+        }
+        else
+        {
+            if (playerMovement != null && wasMovementEnabled)
+            {
+                playerMovement.enabled = true;
+                wasMovementEnabled = false;
+            }
+
+            if (playerJump != null && wasJumpEnabled)
+            {
+                playerJump.enabled = true;
+                wasJumpEnabled = false;
+            }
+
+            if (extraComponentsToDisableWhilePlaying != null && previousExtraComponentStates != null)
+            {
+                int count = Mathf.Min(extraComponentsToDisableWhilePlaying.Length, previousExtraComponentStates.Length);
+                for (int i = 0; i < count; i++)
+                {
+                    Behaviour comp = extraComponentsToDisableWhilePlaying[i];
+                    if (comp != null)
+                    {
+                        comp.enabled = previousExtraComponentStates[i];
+                    }
+                }
+            }
+            previousExtraComponentStates = null;
+
+            if (playerInput != null)
+            {
+                string restoreMap = !string.IsNullOrWhiteSpace(previousActionMap)
+                    ? previousActionMap
+                    : gameplayActionMap;
+
+                if (playerInput.actions != null && !string.IsNullOrWhiteSpace(gameplayActionMap))
+                {
+                    var gameplayMap = playerInput.actions.FindActionMap(gameplayActionMap, false);
+                    gameplayMap?.Enable();
+                }
+
+                if (!string.IsNullOrWhiteSpace(restoreMap))
+                {
+                    playerInput.SwitchCurrentActionMap(restoreMap);
+                }
+            }
+            previousActionMap = null;
+        }
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (clip == null) return;
+
+        if (audioSource != null)
+        {
+            float originalPitch = audioSource.pitch;
+            audioSource.pitch = 1f + UnityEngine.Random.Range(-pitchRandomness, pitchRandomness);
+            audioSource.PlayOneShot(clip, sfxVolume);
+            audioSource.pitch = originalPitch;
+        }
+        else
+        {
+            AudioSource.PlayClipAtPoint(clip, transform.position, sfxVolume);
+        }
+    }
+
+    private Vector2Int ReadNavigationStep()
+    {
+        Vector2 raw = moveAction != null && moveAction.action != null
+            ? moveAction.action.ReadValue<Vector2>()
+            : Vector2.zero;
+
+        Vector2Int step = Vector2Int.zero;
+        if (Mathf.Abs(raw.x) >= Mathf.Abs(raw.y))
+        {
+            if (raw.x > 0.5f) step = new Vector2Int(1, 0);
+            else if (raw.x < -0.5f) step = new Vector2Int(-1, 0);
+        }
+        else
+        {
+            if (raw.y > 0.5f) step = new Vector2Int(0, -1);
+            else if (raw.y < -0.5f) step = new Vector2Int(0, 1);
+        }
+
+        if (step == Vector2Int.zero)
+        {
+            lastNavDir = Vector2Int.zero;
+            moveRepeatTimer = 0f;
+            return Vector2Int.zero;
+        }
+
+        if (step != lastNavDir)
+        {
+            lastNavDir = step;
+            moveRepeatTimer = moveRepeatDelay;
+            return step;
+        }
+
+        moveRepeatTimer -= Time.deltaTime;
+        if (moveRepeatTimer <= 0f)
+        {
+            moveRepeatTimer = moveRepeatDelay;
+            return step;
+        }
+
+        return Vector2Int.zero;
+    }
+
+    private bool WasPlaceActionPressedThisFrame()
+    {
+        return placeAction != null && placeAction.action != null && placeAction.action.WasPressedThisFrame();
     }
 
     private void RestoreSeedItemsIfNeeded()
@@ -208,13 +464,6 @@ public class GridSortingMiniGame : MonoBehaviour
         CaptureSeedPalette();
 
         int totalSlots = Mathf.Clamp(slotCount, 4, 16);
-        int typeCount = Mathf.Max(1, seedColors.Count);
-
-        currentOrder.Clear();
-        for (int i = 0; i < totalSlots; i++)
-        {
-            currentOrder.Add((i % typeCount) + 1);
-        }
 
         if (randomizeTargetOrderOnStart)
         {
@@ -223,6 +472,13 @@ public class GridSortingMiniGame : MonoBehaviour
         else
         {
             ResetTargetSequenceToDefault();
+        }
+
+        // Build exact multiset matching expected target slots so every size is solvable via swaps.
+        currentOrder.Clear();
+        for (int i = 0; i < totalSlots; i++)
+        {
+            currentOrder.Add(GetExpectedNumberAtSlot(i));
         }
 
         ShuffleOrderFreshly();
@@ -304,7 +560,6 @@ public class GridSortingMiniGame : MonoBehaviour
             targetSequence.Add(pool[i]);
         }
 
-        // Avoid repeating the exact same target sequence back-to-back
         if (length > 1 && SequencesEqual(targetSequence, previousTarget))
         {
             int first = targetSequence[0];
@@ -312,7 +567,7 @@ public class GridSortingMiniGame : MonoBehaviour
             targetSequence.Add(first);
         }
 
-        LogDebug("Target order on start: " + string.Join(" <- ", GetTargetDisplayList()));
+        LogDebug("Target order on start: " + string.Join(" -> ", GetTargetDisplayList()));
     }
 
     private static bool SequencesEqual(List<int> a, List<int> b)
@@ -348,7 +603,7 @@ public class GridSortingMiniGame : MonoBehaviour
         int freshSeed = unchecked((int)(DateTime.UtcNow.Ticks ^ (shuffleCounter * 7919) ^ GetEntityId().GetHashCode()));
         System.Random rng = new System.Random(freshSeed);
 
-        for (int attempt = 0; attempt < 40; attempt++)
+        for (int attempt = 0; attempt < 60; attempt++)
         {
             for (int i = count - 1; i > 0; i--)
             {
@@ -402,8 +657,13 @@ public class GridSortingMiniGame : MonoBehaviour
     {
         for (int i = 0; i < currentOrder.Count; i++)
         {
-            if (currentOrder[i] != GetExpectedNumberAtSlot(i))
+            int expected = GetExpectedNumberAtSlot(i);
+            if (currentOrder[i] != expected)
             {
+                if (enableDebugLogs)
+                {
+                    Debug.Log($"[GridSortingMiniGame] Slot {i} mismatch: got {currentOrder[i]}, expected {expected}");
+                }
                 return false;
             }
         }
@@ -427,24 +687,25 @@ public class GridSortingMiniGame : MonoBehaviour
     {
         int total = Mathf.Max(1, currentOrder.Count);
         int cols = Mathf.Max(1, gridColumns);
-        int displayCount = showFullGridTargetOrder
+        int count = showFullGridTargetOrder
             ? total
-            : (targetSequence != null && targetSequence.Count > 0 ? targetSequence.Count : Mathf.Min(cols, Mathf.Max(1, seedColors.Count)));
+            : (targetSequence != null && targetSequence.Count > 0
+                ? Mathf.Min(cols, targetSequence.Count)
+                : Mathf.Min(cols, Mathf.Max(1, seedColors.Count)));
 
-        List<string> numbers = new List<string>(displayCount);
-        for (int i = 0; i < displayCount; i++)
+        List<string> numbers = new List<string>(count);
+        for (int i = 0; i < count; i++)
         {
             numbers.Add(GetExpectedNumberAtSlot(i).ToString());
         }
 
-        // Reverse so the sequence reads right-to-left
-        numbers.Reverse();
+        // Match the visual left-to-right row order instead of reversing it.
         return numbers;
     }
 
     private string GetTargetNumberOrderDisplay()
     {
-        return string.Join(" <- ", GetTargetDisplayList());
+        return string.Join(" -> ", GetTargetDisplayList());
     }
 
     private Vector2 GetGridAnchoredPosition(int index, float liftOffset = 0f)
@@ -464,6 +725,15 @@ public class GridSortingMiniGame : MonoBehaviour
         return new Vector2(x, y);
     }
 
+    private void ApplyTileSizeClamp(RectTransform tileRect)
+    {
+        if (tileRect == null) return;
+        float w = Mathf.Min(tileSize.x, MaxTileDimension);
+        float h = Mathf.Min(tileSize.y, MaxTileDimension);
+        tileRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, w);
+        tileRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, h);
+    }
+
     private void RebuildGridVisuals()
     {
         ClearSpawnedTiles();
@@ -473,6 +743,7 @@ public class GridSortingMiniGame : MonoBehaviour
         {
             RectTransform tileRect = Instantiate(tileTemplate, gridContainer);
             tileRect.gameObject.SetActive(true);
+            ApplyTileSizeClamp(tileRect);
             tileRect.anchoredPosition = GetGridAnchoredPosition(i, 0f);
             spawnedTiles.Add(tileRect);
         }
@@ -499,47 +770,32 @@ public class GridSortingMiniGame : MonoBehaviour
 
         int col = selectedSlot % cols;
         int row = selectedSlot / cols;
-        bool slotChanged = false;
 
-        if (Input.GetKeyDown(prevSlotKey))
+        Vector2Int step = ReadNavigationStep();
+        if (step != Vector2Int.zero)
         {
-            col = (col - 1 + cols) % cols;
-            slotChanged = true;
-        }
-        else if (Input.GetKeyDown(nextSlotKey))
-        {
-            col = (col + 1) % cols;
-            slotChanged = true;
-        }
-        else if (Input.GetKeyDown(upSlotKey))
-        {
-            row = (row - 1 + rows) % rows;
-            slotChanged = true;
-        }
-        else if (Input.GetKeyDown(downSlotKey))
-        {
-            row = (row + 1) % rows;
-            slotChanged = true;
-        }
+            col = (col + step.x + cols) % cols;
+            row = (row + step.y + rows) % rows;
 
-        if (slotChanged)
-        {
             int candidate = row * cols + col;
             selectedSlot = candidate < total ? candidate : Mathf.Min(total - 1, row * cols);
+            PlaySound(moveCursorSound);
             UpdateVisuals();
         }
 
-        if (Input.GetKeyDown(placeItemKey))
+        if (WasPlaceActionPressedThisFrame())
         {
             if (heldSlotIndex < 0)
             {
                 heldSlotIndex = selectedSlot;
+                PlaySound(pickUpSound);
                 LogDebug("Picked up item #" + currentOrder[heldSlotIndex] + " at slot " + (heldSlotIndex + 1));
                 UpdateVisuals();
             }
             else if (heldSlotIndex == selectedSlot)
             {
                 heldSlotIndex = -1;
+                PlaySound(putDownSound);
                 LogDebug("Put item back down.");
                 UpdateVisuals();
             }
@@ -561,20 +817,31 @@ public class GridSortingMiniGame : MonoBehaviour
 
                 heldSlotIndex = -1;
                 swapCount++;
+                PlaySound(swapSound);
 
-                if (randomizeTargetOrderOnPress && randomizeOnEverySwap)
-                {
-                    RandomizeTargetSequence();
-                }
-
+                // Check win against the current target BEFORE re-randomizing the target.
                 if (IsGridSorted())
                 {
                     UpdateVisuals();
                     CompleteMiniGame();
+                    return;
                 }
-                else if (failOnWrongSort && CountTilesInCorrectSpot() == 0)
+
+                if (randomizeTargetOrderOnPress && randomizeOnEverySwap)
+                {
+                    RandomizeTargetSequence();
+                    if (IsGridSorted())
+                    {
+                        UpdateVisuals();
+                        CompleteMiniGame();
+                        return;
+                    }
+                }
+
+                if (failOnWrongSort && CountTilesInCorrectSpot() == 0)
                 {
                     swapCount = 0;
+                    PlaySound(resetSound);
                     SetupRandomizedGrid();
                     UpdateVisuals();
                 }
@@ -608,6 +875,8 @@ public class GridSortingMiniGame : MonoBehaviour
         {
             RectTransform tileRect = spawnedTiles[i];
             if (tileRect == null) continue;
+
+            ApplyTileSizeClamp(tileRect);
 
             bool isSelected = i == selectedSlot;
             bool isHeld = i == heldSlotIndex;
@@ -654,9 +923,11 @@ public class GridSortingMiniGame : MonoBehaviour
         if (!isRunning) return;
 
         isRunning = false;
+        SetPlayerInputAndMovementLocked(false);
         ReportGoalProgress(1);
         RefreshStationsAndUI();
-        LogDebug("4x4 Grid sorting completed!");
+        PlaySound(completeSound);
+        LogDebug("Grid sorting completed!");
         onMiniGameCompleted?.Invoke();
 
         if (exitOnWin)

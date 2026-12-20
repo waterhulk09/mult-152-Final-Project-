@@ -20,7 +20,7 @@ MonoBehaviour:
     currency: 2
     experience: 2
   startsLocked: 0
-  parentMainQuest: {fileID: 0}
+  parentMainQuest: {fileID: 11400000, guid: 9f12895f84650df47b74f2e4162e6318, type: 2}
   subQuests: []
   questsToUnlock: []
   goals:
@@ -34,9 +34,9 @@ MonoBehaviour:
     - rid: 1127599938538307646
       type: {class: Quest/BuildingGoal, ns: , asm: Assembly-CSharp}
       data:
-        description: Collect all coins to exit
-        requiredAmount: 3
-        completed: 1
+        description: Stock all of the shelves via the sorting mini game to leave.
+        requiredAmount: 2
+        completed: 0
         onGoalCompleted:
           m_PersistentCalls:
             m_Calls: []

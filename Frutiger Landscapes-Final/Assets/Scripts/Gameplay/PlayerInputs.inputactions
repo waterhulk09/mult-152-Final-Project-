@@ -45,6 +45,26 @@
                     "interactions": "",
                     "initialStateCheck": true,
                     "priority": 0
+                },
+                {
+                    "name": "Running",
+                    "type": "Value",
+                    "id": "5bac4f73-8adf-40ed-85cd-f345f13ec1c9",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true,
+                    "priority": 0
+                },
+                {
+                    "name": "Interact",
+                    "type": "Button",
+                    "id": "a2f7bc0c-7b9c-49ed-b44f-c3f00b7fce05",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -135,6 +155,72 @@
                     "action": "Movement",
                     "isComposite": false,
                     "isPartOfComposite": true
+                },
+                {
+                    "name": "2D Vector",
+                    "id": "240010ea-1000-4ac7-adf6-b777555b0638",
+                    "path": "2DVector",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Running",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "up",
+                    "id": "f573f314-682e-4ce7-9f8e-dd21bca439f0",
+                    "path": "<Keyboard>/w",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Running",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "down",
+                    "id": "d5254438-4e55-464c-b65b-201a1ec42bfc",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Running",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "left",
+                    "id": "4f9aad5c-82b9-41af-8774-f6897d5733a1",
+                    "path": "<Keyboard>/s",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Running",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "right",
+                    "id": "d95af49b-5a8f-4239-8f5d-565604672b00",
+                    "path": "<Keyboard>/d",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Running",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "483f2f5c-7a83-4b2c-81a0-8c8d15afe70e",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -143,29 +229,9 @@
             "id": "702a6cf1-5676-49ad-aeb0-20f59003786d",
             "actions": [
                 {
-                    "name": "Pause",
-                    "type": "Button",
-                    "id": "b3c3e5b3-7915-4982-b47a-3df414a07057",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
                     "name": "Open menu",
                     "type": "Button",
                     "id": "4d628394-325a-48b9-964c-c50e34384c9e",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
-                    "name": "Lvl restart",
-                    "type": "Button",
-                    "id": "72fc25b5-bf09-40db-aa98-2b8c51ab5b0f",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -176,34 +242,117 @@
             "bindings": [
                 {
                     "name": "",
-                    "id": "14b9c78f-6980-464c-9881-234c09005218",
-                    "path": "<Keyboard>/backquote",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Pause",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "dc59d0de-9cdc-43d4-a5fd-6142f23b6cfd",
-                    "path": "<Keyboard>/ctrl",
+                    "path": "<Keyboard>/tab",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Open menu",
                     "isComposite": false,
                     "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "MiniGames",
+            "id": "6457d4a7-b13e-47e4-a56f-6105cec9d0d3",
+            "actions": [
+                {
+                    "name": "MiniMovement",
+                    "type": "Value",
+                    "id": "fab0f5f0-4c04-465c-bca7-88350daac1b6",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true,
+                    "priority": 0
                 },
                 {
-                    "name": "",
-                    "id": "eda45535-35ce-4314-9ffc-4962f8c488b1",
-                    "path": "<Keyboard>/z",
+                    "name": "PromptPress",
+                    "type": "Button",
+                    "id": "856c2243-3127-4f52-8811-d4e01adb4288",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "2D Vector",
+                    "id": "c0e16f58-82b5-4f77-bf67-1cdbd8db5fff",
+                    "path": "2DVector",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Lvl restart",
+                    "action": "MiniMovement",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "up",
+                    "id": "37df791e-ba75-4f50-967f-df1e9645f907",
+                    "path": "<Keyboard>/w",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MiniMovement",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "down",
+                    "id": "9d25d061-79b6-4e52-b836-02e932d8f618",
+                    "path": "<Keyboard>/s",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MiniMovement",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "left",
+                    "id": "8249a19f-13a9-464a-8b5b-c2df5abbca05",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MiniMovement",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "right",
+                    "id": "603bc207-0a35-4e3d-bb79-beb8a1b27208",
+                    "path": "<Keyboard>/d",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MiniMovement",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "eb620f5f-1eae-4f2a-9ed6-7c7757364333",
+                    "path": "<Keyboard>/k",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PromptPress",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "dd32a8cd-34e0-48c0-90a4-6f4d60bd29da",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PromptPress",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

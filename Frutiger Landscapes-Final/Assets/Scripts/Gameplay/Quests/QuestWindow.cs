@@ -21,10 +21,17 @@ public class QuestWindow : MonoBehaviour
     [SerializeField] private string bulletPrefix = "• ";
 
     [Header("Re-View & Auto-Hide")]
-    [SerializeField] private bool enableToggleHotkey = true;
-    [SerializeField] private Key toggleKey = Key.J;
+    [SerializeField] private bool enableToggleAction = true;
+    [Tooltip("Assign your Input System action here (e.g., Quest toggle) once bound.")]
+    [SerializeField] private InputActionReference toggleAction;
     [SerializeField] private bool autoHideOnInitialGrant = false;
     [SerializeField] private float displayDuration = 5f;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] [Range(0f, 1f)] private float sfxVolume = 1f;
+    [SerializeField] private AudioClip openSound;
+    [SerializeField] private AudioClip closeSound;
 
     private Quest currentQuest;
     private QuestProgress subscribedProgress;
@@ -35,6 +42,11 @@ public class QuestWindow : MonoBehaviour
         if (questManager == null)
         {
             questManager = FindAnyObjectByType<QuestManager>(FindObjectsInactive.Exclude);
+        }
+
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
         }
 
         if (closeButton != null)
@@ -56,6 +68,11 @@ public class QuestWindow : MonoBehaviour
 
     private void OnEnable()
     {
+        if (toggleAction != null)
+        {
+            toggleAction.action.Enable();
+        }
+
         TrySubscribeToProgress();
     }
 
@@ -63,6 +80,11 @@ public class QuestWindow : MonoBehaviour
     {
         StopHideRoutine();
         UnsubscribeFromProgress();
+
+        if (toggleAction != null)
+        {
+            toggleAction.action.Disable();
+        }
     }
 
     private void Update()
@@ -72,7 +94,7 @@ public class QuestWindow : MonoBehaviour
             TrySubscribeToProgress();
         }
 
-        if (enableToggleHotkey && Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame)
+        if (enableToggleAction && toggleAction != null && toggleAction.action.WasPressedThisFrame())
         {
             ToggleActiveQuestPopup();
         }
@@ -119,12 +141,19 @@ public class QuestWindow : MonoBehaviour
     {
         if (quest == null) return;
 
+        bool wasOpen = popupRoot != null && popupRoot.activeSelf;
+
         currentQuest = quest;
         RebuildContent(quest);
 
         if (popupRoot != null)
         {
             popupRoot.SetActive(true);
+        }
+
+        if (!wasOpen)
+        {
+            PlaySound(openSound);
         }
 
         StopHideRoutine();
@@ -137,11 +166,18 @@ public class QuestWindow : MonoBehaviour
 
     public void CloseWindow()
     {
+        bool wasOpen = popupRoot != null && popupRoot.activeSelf;
+
         StopHideRoutine();
 
         if (popupRoot != null)
         {
             popupRoot.SetActive(false);
+        }
+
+        if (wasOpen)
+        {
+            PlaySound(closeSound);
         }
     }
 
@@ -152,6 +188,20 @@ public class QuestWindow : MonoBehaviour
         {
             currentQuest = active;
             RebuildContent(active);
+        }
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (clip == null) return;
+
+        if (audioSource != null)
+        {
+            audioSource.PlayOneShot(clip, sfxVolume);
+        }
+        else
+        {
+            AudioSource.PlayClipAtPoint(clip, transform.position, sfxVolume);
         }
     }
 

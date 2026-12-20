@@ -17,17 +17,30 @@ public class PlayerJump : MonoBehaviour
     [Header("Weight Setting")]
     public PlayerGrab playerGrab;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] [Range(0f, 1f)] private float sfxVolume = 1f;
+    [SerializeField] [Range(0f, 0.25f)] private float pitchRandomness = 0.06f;
+    [SerializeField] private AudioClip jumpSound;
+    [SerializeField] private AudioClip landSound;
+
     private Rigidbody rb;
     private Animator animator;
 
     private bool isGrounded;
+    private bool wasGrounded;
 
     public float CurrentJumpForce { get; private set; }
 
-    void Start()
+    void Awake()
     {
         rb = GetComponent<Rigidbody>();
         animator = GetComponent<Animator>(); // Fixed: Target root animator directly
+
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
     }
 
     void OnEnable()
@@ -55,6 +68,13 @@ public class PlayerJump : MonoBehaviour
         if (groundCheck != null)
         {
             isGrounded = Physics.CheckSphere(groundCheck.position, groundDistance, groundLayer);
+
+            if (isGrounded && !wasGrounded && rb != null && rb.linearVelocity.y <= 0.1f)
+            {
+                PlaySound(landSound);
+            }
+
+            wasGrounded = isGrounded;
         }
 
         if (animator != null)
@@ -77,9 +97,28 @@ public class PlayerJump : MonoBehaviour
 
         rb.AddForce(Vector3.up * CurrentJumpForce, ForceMode.Impulse);
 
+        PlaySound(jumpSound);
+
         if (animator != null)
         {
             animator.SetTrigger("Jump");
+        }
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (clip == null) return;
+
+        if (audioSource != null)
+        {
+            float originalPitch = audioSource.pitch;
+            audioSource.pitch = 1f + Random.Range(-pitchRandomness, pitchRandomness);
+            audioSource.PlayOneShot(clip, sfxVolume);
+            audioSource.pitch = originalPitch;
+        }
+        else
+        {
+            AudioSource.PlayClipAtPoint(clip, transform.position, sfxVolume);
         }
     }
 }

@@ -131,6 +131,26 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": true,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Running"",
+                    ""type"": ""Value"",
+                    ""id"": ""5bac4f73-8adf-40ed-85cd-f345f13ec1c9"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Interact"",
+                    ""type"": ""Button"",
+                    ""id"": ""a2f7bc0c-7b9c-49ed-b44f-c3f00b7fce05"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -221,6 +241,72 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
                     ""action"": ""Movement"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""2D Vector"",
+                    ""id"": ""240010ea-1000-4ac7-adf6-b777555b0638"",
+                    ""path"": ""2DVector"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Running"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""up"",
+                    ""id"": ""f573f314-682e-4ce7-9f8e-dd21bca439f0"",
+                    ""path"": ""<Keyboard>/w"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Running"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""down"",
+                    ""id"": ""d5254438-4e55-464c-b65b-201a1ec42bfc"",
+                    ""path"": ""<Keyboard>/a"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Running"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""left"",
+                    ""id"": ""4f9aad5c-82b9-41af-8774-f6897d5733a1"",
+                    ""path"": ""<Keyboard>/s"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Running"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""right"",
+                    ""id"": ""d95af49b-5a8f-4239-8f5d-565604672b00"",
+                    ""path"": ""<Keyboard>/d"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Running"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""483f2f5c-7a83-4b2c-81a0-8c8d15afe70e"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Interact"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         },
@@ -229,29 +315,9 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
             ""id"": ""702a6cf1-5676-49ad-aeb0-20f59003786d"",
             ""actions"": [
                 {
-                    ""name"": ""Pause"",
-                    ""type"": ""Button"",
-                    ""id"": ""b3c3e5b3-7915-4982-b47a-3df414a07057"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false,
-                    ""priority"": 0
-                },
-                {
                     ""name"": ""Open menu"",
                     ""type"": ""Button"",
                     ""id"": ""4d628394-325a-48b9-964c-c50e34384c9e"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false,
-                    ""priority"": 0
-                },
-                {
-                    ""name"": ""Lvl restart"",
-                    ""type"": ""Button"",
-                    ""id"": ""72fc25b5-bf09-40db-aa98-2b8c51ab5b0f"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
@@ -262,34 +328,117 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
             ""bindings"": [
                 {
                     ""name"": """",
-                    ""id"": ""14b9c78f-6980-464c-9881-234c09005218"",
-                    ""path"": ""<Keyboard>/backquote"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Pause"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
                     ""id"": ""dc59d0de-9cdc-43d4-a5fd-6142f23b6cfd"",
-                    ""path"": ""<Keyboard>/ctrl"",
+                    ""path"": ""<Keyboard>/tab"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Open menu"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                }
+            ]
+        },
+        {
+            ""name"": ""MiniGames"",
+            ""id"": ""6457d4a7-b13e-47e4-a56f-6105cec9d0d3"",
+            ""actions"": [
+                {
+                    ""name"": ""MiniMovement"",
+                    ""type"": ""Value"",
+                    ""id"": ""fab0f5f0-4c04-465c-bca7-88350daac1b6"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true,
+                    ""priority"": 0
                 },
                 {
-                    ""name"": """",
-                    ""id"": ""eda45535-35ce-4314-9ffc-4962f8c488b1"",
-                    ""path"": ""<Keyboard>/z"",
+                    ""name"": ""PromptPress"",
+                    ""type"": ""Button"",
+                    ""id"": ""856c2243-3127-4f52-8811-d4e01adb4288"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                }
+            ],
+            ""bindings"": [
+                {
+                    ""name"": ""2D Vector"",
+                    ""id"": ""c0e16f58-82b5-4f77-bf67-1cdbd8db5fff"",
+                    ""path"": ""2DVector"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""Lvl restart"",
+                    ""action"": ""MiniMovement"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""up"",
+                    ""id"": ""37df791e-ba75-4f50-967f-df1e9645f907"",
+                    ""path"": ""<Keyboard>/w"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MiniMovement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""down"",
+                    ""id"": ""9d25d061-79b6-4e52-b836-02e932d8f618"",
+                    ""path"": ""<Keyboard>/s"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MiniMovement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""left"",
+                    ""id"": ""8249a19f-13a9-464a-8b5b-c2df5abbca05"",
+                    ""path"": ""<Keyboard>/a"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MiniMovement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""right"",
+                    ""id"": ""603bc207-0a35-4e3d-bb79-beb8a1b27208"",
+                    ""path"": ""<Keyboard>/d"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MiniMovement"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""eb620f5f-1eae-4f2a-9ed6-7c7757364333"",
+                    ""path"": ""<Keyboard>/k"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""PromptPress"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""dd32a8cd-34e0-48c0-90a4-6f4d60bd29da"",
+                    ""path"": ""<Keyboard>/q"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""PromptPress"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -304,17 +453,22 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         m_Gameplay_Jumping = m_Gameplay.FindAction("Jumping", throwIfNotFound: true);
         m_Gameplay_Grab = m_Gameplay.FindAction("Grab", throwIfNotFound: true);
         m_Gameplay_Movement = m_Gameplay.FindAction("Movement", throwIfNotFound: true);
+        m_Gameplay_Running = m_Gameplay.FindAction("Running", throwIfNotFound: true);
+        m_Gameplay_Interact = m_Gameplay.FindAction("Interact", throwIfNotFound: true);
         // UI Hud
         m_UIHud = asset.FindActionMap("UI Hud", throwIfNotFound: true);
-        m_UIHud_Pause = m_UIHud.FindAction("Pause", throwIfNotFound: true);
         m_UIHud_Openmenu = m_UIHud.FindAction("Open menu", throwIfNotFound: true);
-        m_UIHud_Lvlrestart = m_UIHud.FindAction("Lvl restart", throwIfNotFound: true);
+        // MiniGames
+        m_MiniGames = asset.FindActionMap("MiniGames", throwIfNotFound: true);
+        m_MiniGames_MiniMovement = m_MiniGames.FindAction("MiniMovement", throwIfNotFound: true);
+        m_MiniGames_PromptPress = m_MiniGames.FindAction("PromptPress", throwIfNotFound: true);
     }
 
     ~@PlayerInputs()
     {
         UnityEngine.Debug.Assert(!m_Gameplay.enabled, "This will cause a leak and performance issues, PlayerInputs.Gameplay.Disable() has not been called.");
         UnityEngine.Debug.Assert(!m_UIHud.enabled, "This will cause a leak and performance issues, PlayerInputs.UIHud.Disable() has not been called.");
+        UnityEngine.Debug.Assert(!m_MiniGames.enabled, "This will cause a leak and performance issues, PlayerInputs.MiniGames.Disable() has not been called.");
     }
 
     /// <summary>
@@ -394,6 +548,8 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
     private readonly InputAction m_Gameplay_Jumping;
     private readonly InputAction m_Gameplay_Grab;
     private readonly InputAction m_Gameplay_Movement;
+    private readonly InputAction m_Gameplay_Running;
+    private readonly InputAction m_Gameplay_Interact;
     /// <summary>
     /// Provides access to input actions defined in input action map "Gameplay".
     /// </summary>
@@ -421,6 +577,14 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Gameplay/Movement".
         /// </summary>
         public InputAction @Movement => m_Wrapper.m_Gameplay_Movement;
+        /// <summary>
+        /// Provides access to the underlying input action "Gameplay/Running".
+        /// </summary>
+        public InputAction @Running => m_Wrapper.m_Gameplay_Running;
+        /// <summary>
+        /// Provides access to the underlying input action "Gameplay/Interact".
+        /// </summary>
+        public InputAction @Interact => m_Wrapper.m_Gameplay_Interact;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -459,6 +623,12 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
             @Movement.started += instance.OnMovement;
             @Movement.performed += instance.OnMovement;
             @Movement.canceled += instance.OnMovement;
+            @Running.started += instance.OnRunning;
+            @Running.performed += instance.OnRunning;
+            @Running.canceled += instance.OnRunning;
+            @Interact.started += instance.OnInteract;
+            @Interact.performed += instance.OnInteract;
+            @Interact.canceled += instance.OnInteract;
         }
 
         /// <summary>
@@ -482,6 +652,12 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
             @Movement.started -= instance.OnMovement;
             @Movement.performed -= instance.OnMovement;
             @Movement.canceled -= instance.OnMovement;
+            @Running.started -= instance.OnRunning;
+            @Running.performed -= instance.OnRunning;
+            @Running.canceled -= instance.OnRunning;
+            @Interact.started -= instance.OnInteract;
+            @Interact.performed -= instance.OnInteract;
+            @Interact.canceled -= instance.OnInteract;
         }
 
         /// <summary>
@@ -519,9 +695,7 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
     // UI Hud
     private readonly InputActionMap m_UIHud;
     private List<IUIHudActions> m_UIHudActionsCallbackInterfaces = new List<IUIHudActions>();
-    private readonly InputAction m_UIHud_Pause;
     private readonly InputAction m_UIHud_Openmenu;
-    private readonly InputAction m_UIHud_Lvlrestart;
     /// <summary>
     /// Provides access to input actions defined in input action map "UI Hud".
     /// </summary>
@@ -534,17 +708,9 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         /// </summary>
         public UIHudActions(@PlayerInputs wrapper) { m_Wrapper = wrapper; }
         /// <summary>
-        /// Provides access to the underlying input action "UIHud/Pause".
-        /// </summary>
-        public InputAction @Pause => m_Wrapper.m_UIHud_Pause;
-        /// <summary>
         /// Provides access to the underlying input action "UIHud/Openmenu".
         /// </summary>
         public InputAction @Openmenu => m_Wrapper.m_UIHud_Openmenu;
-        /// <summary>
-        /// Provides access to the underlying input action "UIHud/Lvlrestart".
-        /// </summary>
-        public InputAction @Lvlrestart => m_Wrapper.m_UIHud_Lvlrestart;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -571,15 +737,9 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         {
             if (instance == null || m_Wrapper.m_UIHudActionsCallbackInterfaces.Contains(instance)) return;
             m_Wrapper.m_UIHudActionsCallbackInterfaces.Add(instance);
-            @Pause.started += instance.OnPause;
-            @Pause.performed += instance.OnPause;
-            @Pause.canceled += instance.OnPause;
             @Openmenu.started += instance.OnOpenmenu;
             @Openmenu.performed += instance.OnOpenmenu;
             @Openmenu.canceled += instance.OnOpenmenu;
-            @Lvlrestart.started += instance.OnLvlrestart;
-            @Lvlrestart.performed += instance.OnLvlrestart;
-            @Lvlrestart.canceled += instance.OnLvlrestart;
         }
 
         /// <summary>
@@ -591,15 +751,9 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         /// <seealso cref="UIHudActions" />
         private void UnregisterCallbacks(IUIHudActions instance)
         {
-            @Pause.started -= instance.OnPause;
-            @Pause.performed -= instance.OnPause;
-            @Pause.canceled -= instance.OnPause;
             @Openmenu.started -= instance.OnOpenmenu;
             @Openmenu.performed -= instance.OnOpenmenu;
             @Openmenu.canceled -= instance.OnOpenmenu;
-            @Lvlrestart.started -= instance.OnLvlrestart;
-            @Lvlrestart.performed -= instance.OnLvlrestart;
-            @Lvlrestart.canceled -= instance.OnLvlrestart;
         }
 
         /// <summary>
@@ -633,6 +787,113 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
     /// Provides a new <see cref="UIHudActions" /> instance referencing this action map.
     /// </summary>
     public UIHudActions @UIHud => new UIHudActions(this);
+
+    // MiniGames
+    private readonly InputActionMap m_MiniGames;
+    private List<IMiniGamesActions> m_MiniGamesActionsCallbackInterfaces = new List<IMiniGamesActions>();
+    private readonly InputAction m_MiniGames_MiniMovement;
+    private readonly InputAction m_MiniGames_PromptPress;
+    /// <summary>
+    /// Provides access to input actions defined in input action map "MiniGames".
+    /// </summary>
+    public struct MiniGamesActions
+    {
+        private @PlayerInputs m_Wrapper;
+
+        /// <summary>
+        /// Construct a new instance of the input action map wrapper class.
+        /// </summary>
+        public MiniGamesActions(@PlayerInputs wrapper) { m_Wrapper = wrapper; }
+        /// <summary>
+        /// Provides access to the underlying input action "MiniGames/MiniMovement".
+        /// </summary>
+        public InputAction @MiniMovement => m_Wrapper.m_MiniGames_MiniMovement;
+        /// <summary>
+        /// Provides access to the underlying input action "MiniGames/PromptPress".
+        /// </summary>
+        public InputAction @PromptPress => m_Wrapper.m_MiniGames_PromptPress;
+        /// <summary>
+        /// Provides access to the underlying input action map instance.
+        /// </summary>
+        public InputActionMap Get() { return m_Wrapper.m_MiniGames; }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Enable()" />
+        public void Enable() { Get().Enable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Disable()" />
+        public void Disable() { Get().Disable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.enabled" />
+        public bool enabled => Get().enabled;
+        /// <summary>
+        /// Implicitly converts an <see ref="MiniGamesActions" /> to an <see ref="InputActionMap" /> instance.
+        /// </summary>
+        public static implicit operator InputActionMap(MiniGamesActions set) { return set.Get(); }
+        /// <summary>
+        /// Adds <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <param name="instance">Callback instance.</param>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c> or <paramref name="instance"/> have already been added this method does nothing.
+        /// </remarks>
+        /// <seealso cref="MiniGamesActions" />
+        public void AddCallbacks(IMiniGamesActions instance)
+        {
+            if (instance == null || m_Wrapper.m_MiniGamesActionsCallbackInterfaces.Contains(instance)) return;
+            m_Wrapper.m_MiniGamesActionsCallbackInterfaces.Add(instance);
+            @MiniMovement.started += instance.OnMiniMovement;
+            @MiniMovement.performed += instance.OnMiniMovement;
+            @MiniMovement.canceled += instance.OnMiniMovement;
+            @PromptPress.started += instance.OnPromptPress;
+            @PromptPress.performed += instance.OnPromptPress;
+            @PromptPress.canceled += instance.OnPromptPress;
+        }
+
+        /// <summary>
+        /// Removes <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <remarks>
+        /// Calling this method when <paramref name="instance" /> have not previously been registered has no side-effects.
+        /// </remarks>
+        /// <seealso cref="MiniGamesActions" />
+        private void UnregisterCallbacks(IMiniGamesActions instance)
+        {
+            @MiniMovement.started -= instance.OnMiniMovement;
+            @MiniMovement.performed -= instance.OnMiniMovement;
+            @MiniMovement.canceled -= instance.OnMiniMovement;
+            @PromptPress.started -= instance.OnPromptPress;
+            @PromptPress.performed -= instance.OnPromptPress;
+            @PromptPress.canceled -= instance.OnPromptPress;
+        }
+
+        /// <summary>
+        /// Unregisters <param cref="instance" /> and unregisters all input action callbacks via <see cref="MiniGamesActions.UnregisterCallbacks(IMiniGamesActions)" />.
+        /// </summary>
+        /// <seealso cref="MiniGamesActions.UnregisterCallbacks(IMiniGamesActions)" />
+        public void RemoveCallbacks(IMiniGamesActions instance)
+        {
+            if (m_Wrapper.m_MiniGamesActionsCallbackInterfaces.Remove(instance))
+                UnregisterCallbacks(instance);
+        }
+
+        /// <summary>
+        /// Replaces all existing callback instances and previously registered input action callbacks associated with them with callbacks provided via <param cref="instance" />.
+        /// </summary>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c>, calling this method will only unregister all existing callbacks but not register any new callbacks.
+        /// </remarks>
+        /// <seealso cref="MiniGamesActions.AddCallbacks(IMiniGamesActions)" />
+        /// <seealso cref="MiniGamesActions.RemoveCallbacks(IMiniGamesActions)" />
+        /// <seealso cref="MiniGamesActions.UnregisterCallbacks(IMiniGamesActions)" />
+        public void SetCallbacks(IMiniGamesActions instance)
+        {
+            foreach (var item in m_Wrapper.m_MiniGamesActionsCallbackInterfaces)
+                UnregisterCallbacks(item);
+            m_Wrapper.m_MiniGamesActionsCallbackInterfaces.Clear();
+            AddCallbacks(instance);
+        }
+    }
+    /// <summary>
+    /// Provides a new <see cref="MiniGamesActions" /> instance referencing this action map.
+    /// </summary>
+    public MiniGamesActions @MiniGames => new MiniGamesActions(this);
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Gameplay" which allows adding and removing callbacks.
     /// </summary>
@@ -668,6 +929,20 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnMovement(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Running" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnRunning(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Interact" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnInteract(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI Hud" which allows adding and removing callbacks.
@@ -677,25 +952,33 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
     public interface IUIHudActions
     {
         /// <summary>
-        /// Method invoked when associated input action "Pause" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnPause(InputAction.CallbackContext context);
-        /// <summary>
         /// Method invoked when associated input action "Open menu" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnOpenmenu(InputAction.CallbackContext context);
+    }
+    /// <summary>
+    /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "MiniGames" which allows adding and removing callbacks.
+    /// </summary>
+    /// <seealso cref="MiniGamesActions.AddCallbacks(IMiniGamesActions)" />
+    /// <seealso cref="MiniGamesActions.RemoveCallbacks(IMiniGamesActions)" />
+    public interface IMiniGamesActions
+    {
         /// <summary>
-        /// Method invoked when associated input action "Lvl restart" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "MiniMovement" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnLvlrestart(InputAction.CallbackContext context);
+        void OnMiniMovement(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "PromptPress" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnPromptPress(InputAction.CallbackContext context);
     }
 }
