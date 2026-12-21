@@ -20,7 +20,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/End.unity
     guid: daf2f2e83d42be04b8ced81617b1b65c
-  - enabled: 0
+  - enabled: 1
     path: Assets/Scenes/City.unity
     guid: fd24e00dbd4d3a34d8ff774a8eee02c9
   - enabled: 0

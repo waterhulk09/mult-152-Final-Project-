@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   information:
     title: 'Starting Out '
-    icon: {fileID: 21300000, guid: 5ebcf3e1e08d6f046961621ac3f4b74c, type: 3}
+    icon: {fileID: 21300000, guid: 591511b5dc3dbab4089aa4d4e252d376, type: 3}
     description: Explore your home! and find objects to interact with
   reward:
     currency: 2
