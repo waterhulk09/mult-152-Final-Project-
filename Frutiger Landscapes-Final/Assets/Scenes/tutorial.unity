@@ -9710,7 +9710,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -915.41315, y: 420.6933}
+  m_AnchoredPosition: {x: -905.8, y: 315.7}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1121221697
@@ -12279,7 +12279,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -689.6, y: 323.9}
+  m_AnchoredPosition: {x: -689.6, y: 178.20001}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1441138307
@@ -14207,7 +14207,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -475, y: 325}
+  m_AnchoredPosition: {x: -475, y: 179.3}
   m_SizeDelta: {x: 160, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1690357950
@@ -15878,7 +15878,7 @@ MonoBehaviour:
   questToGive: {fileID: 11400000, guid: 4462f49dd3e39d5419c8839d9fc1eba9, type: 2}
   questContentsPopup: {fileID: 628143411}
   grantOnKeyPress: 1
-  interactAction: {fileID: 0}
+  interactAction: {fileID: 641923405148675156, guid: c75f22b3816337c4c9a56a7f095c28ba, type: 3}
   interactKey: 19
   grantOnTouch: 1
   grantOnClick: 0
@@ -15900,19 +15900,7 @@ MonoBehaviour:
   promptIndicator: {fileID: 0}
   onQuestGranted:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 851580099}
-        m_TargetAssemblyTypeName: QuestManager, Assembly-CSharp
-        m_MethodName: GrantQuest
-        m_Mode: 2
-        m_Arguments:
-          m_ObjectArgument: {fileID: 11400000, guid: 4462f49dd3e39d5419c8839d9fc1eba9, type: 2}
-          m_ObjectArgumentAssemblyTypeName: Quest, Assembly-CSharp
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   onTutorialBlocked:
     m_PersistentCalls:
       m_Calls: []
@@ -18760,6 +18748,14 @@ PrefabInstance:
       propertyPath: playerMovement
       value: 
       objectReference: {fileID: 233958476}
+    - target: {fileID: 2047825648474429400, guid: 618833e4c8daafb40a69094feef61dc9, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -13.664795
+      objectReference: {fileID: 0}
+    - target: {fileID: 2047825648474429400, guid: 618833e4c8daafb40a69094feef61dc9, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -11.13147
+      objectReference: {fileID: 0}
     - target: {fileID: 2670144952300247107, guid: 618833e4c8daafb40a69094feef61dc9, type: 3}
       propertyPath: playerJump
       value: 
@@ -18808,6 +18804,10 @@ PrefabInstance:
       propertyPath: questIconImage
       value: 
       objectReference: {fileID: 1886977269}
+    - target: {fileID: 5920975402480334006, guid: 618833e4c8daafb40a69094feef61dc9, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 6783885041744703316, guid: 618833e4c8daafb40a69094feef61dc9, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -18827,6 +18827,10 @@ PrefabInstance:
     - target: {fileID: 7814446654811419747, guid: 618833e4c8daafb40a69094feef61dc9, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8097454081645145395, guid: 618833e4c8daafb40a69094feef61dc9, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -8.516602
       objectReference: {fileID: 0}
     - target: {fileID: 8248058278840605838, guid: 618833e4c8daafb40a69094feef61dc9, type: 3}
       propertyPath: m_LocalPosition.x
